@@ -18,13 +18,16 @@ Architecture (Zero Hardcoded Offers):
 """
 
 import argparse
+import hashlib
+import html as html_mod
 import json
 import os
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 PKT = timezone(timedelta(hours=5))
@@ -58,8 +61,10 @@ KNOWN_BANK_ALIASES = [
     ("Allied Bank", ["allied bank", "abl"]),
     ("Meezan Bank", ["meezan bank", "meezan"]),
     ("Askari Bank", ["askari bank", "askari"]),
+    ("HBL Islamic", ["hbl islamic bank", "hbl islamic"]),
     ("HBL Bank", ["habib bank", "hbl bank", "hbl"]),
-    ("MCB Bank", ["mcb bank", "mcb islamic", "mcb"]),
+    ("MCB Islamic", ["mcb islamic bank", "mcb islamic"]),
+    ("MCB Bank", ["mcb bank", "mcb"]),
     ("Faysal Bank", ["faysal bank", "faysal", "fbl"]),
     ("Habib Metropolitan", ["habib metropolitan", "habibmetro", "habib metro"]),
     ("Dubai Islamic", ["dubai islamic", "dib"]),
@@ -286,7 +291,7 @@ def parse_homepage_live_promos(html, now_pkt):
             return clean
         pid = unquote(m.group(1))
         low_pid = pid.lower()
-        if any(k in low_pid for k in ("/megascenario/", "/payment-promotions/", "/voucher/", "paymentpartner", "bank-discount")):
+        if any(k in low_pid for k in ("/megascenario/", "/payment-promotions/", "/voucher/", "paymentpartner", "bankpartner", "bank-discount")):
             if pid not in seen_pids and pid != "/lazada/channel/pk/voucher/center":
                 seen_pids.add(pid)
                 discovered_upr_urls.append(
@@ -303,13 +308,15 @@ def parse_homepage_live_promos(html, now_pkt):
         raw_url = url_m.group(1) if url_m else HOMEPAGE_URL
         clean_url = register_pid(raw_url)
 
-        low_url = clean_url.lower()
+        low_url = unquote(clean_url).lower()
+        is_payment_promo_url = any(k in low_url for k in ("payment-promotions", "bankpartner", "paymentpartner"))
+        is_payment_partner_title = bool(re.search(r"\b(payment|bank)\s*partner", title, re.I))
         bank_name = match_bank_name(title) or (
-            match_bank_name(unquote(clean_url).replace("-", " "))
-            if "payment-promotions" in low_url
+            match_bank_name(low_url.replace("-", " "))
+            if is_payment_promo_url
             else None
         )
-        if not bank_name and "payment-promotions" not in low_url:
+        if not bank_name and not is_payment_promo_url and not is_payment_partner_title:
             continue
 
         pct_m = re.search(r"(\d{1,2})\s*%", title)
@@ -317,7 +324,7 @@ def parse_homepage_live_promos(html, now_pkt):
         if discount_pct > MAX_TRUSTED_PERCENT:
             discount_pct = 0
 
-        issuer = bank_name or title
+        issuer = bank_name or ("Daraz Campaign Bank Partners" if (is_payment_partner_title or is_payment_promo_url) else title)
         is_wallet = issuer in DIGITAL_WALLETS
         discount_display = f"{discount_pct}% OFF" if discount_pct > 0 else title
 
@@ -759,22 +766,323 @@ def parse_upr_live_offers(html, source_url, now_pkt):
     return offers, live_tab_titles
 
 
+KONSACARD_DARAZ_URL = "https://konsacard.pk/deals/e-stores/daraz/"
+DISCO_MERCHANT_URLS = [
+    "https://www.disco.pk/merchant/daraz",
+    "https://www.disco.pk/merchant/daraz-super-sunday",
+]
+
+
+def _strip_html(raw):
+    text = re.sub(r"<[^>]+>", " ", str(raw or ""))
+    return re.sub(r"\s+", " ", html_mod.unescape(text)).strip()
+
+
+def _parse_days_list(raw):
+    low = str(raw or "").lower()
+    if any(k in low for k in ("all days", "everyday", "daily")):
+        return ["Everyday"]
+    ordered = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    found = [d for d in ordered if re.search(rf"\b{d.lower()}s?\b", low)]
+    return found if found else ["Everyday"]
+
+
+def _days_key(days):
+    norm = sorted(
+        {
+            "everyday" if d.strip().lower() in ("all days", "everyday", "daily") else d.strip().lower()
+            for d in (days or ["Everyday"])
+            if d and d.strip()
+        }
+    )
+    return ",".join(norm) or "everyday"
+
+
+def fetch_daraz_app_vouchers_from_vc(vc_html, vc_url, now_pkt, daraz_cookie=""):
+    """Replay Voucher Center lzdAldLampService tabs with platform='app' to unlock app-exclusive vouchers."""
+    app_configs = {}
+    for p in extract_json_objects_after(vc_html, '"__data_param":'):
+        app_id = str(p.get("appId") or "").strip()
+        mod_name = str(p.get("moduleName") or "").strip()
+        if not app_id or "voucher" not in mod_name:
+            continue
+        if app_id not in app_configs:
+            cfg = {
+                "appId": app_id,
+                "bizId": str(p.get("bizId") or "1000022"),
+                "terminalType": "1",
+                "moduleUUID": str(p.get("moduleUUID") or ""),
+                "moduleName": mod_name,
+                "moduleUUIDs": str(p.get("moduleUUIDs") or "3600718150"),
+                "pageId": str(p.get("pageId") or "80335440"),
+                "campaignId": str(p.get("campaignId") or p.get("campBasicId") or "1000776"),
+                "language": "en",
+                "currency": "pkr",
+                "regionId": "pk",
+                "platform": "app",
+                "appVersion": "9.41.0",
+                "size": "20",
+                "pageNo": "1",
+                "extParam": json.dumps({"wh_pid": "/lazada/channel/pk/voucher/center", "voucherId": "", "gcpSource": ""}),
+            }
+            if p.get("id"):
+                cfg["id"] = str(p["id"])
+            if p.get("config_id"):
+                cfg["config_id"] = str(p["config_id"])
+            app_configs[app_id] = cfg
+
+    if not app_configs:
+        return []
+
+    api = "mtop.lazada.kangaroo.core.service.route.lzdAldLampService"
+    ver = "1.0"
+    app_key = "24677475"
+    base_url = f"https://acs-m.daraz.pk/h5/{api}/{ver}/"
+
+    jar = {}
+    if daraz_cookie:
+        for part in daraz_cookie.split(";"):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                jar[k.strip()] = v.strip()
+
+    boot_qs = urlencode({"jsv": "2.6.1", "appKey": app_key, "t": str(int(time.time() * 1000)), "sign": "0", "api": api, "v": ver, "data": "{}"})
+    boot_hdrs = {"User-Agent": MOBILE_UA, "Referer": "https://pages.daraz.pk/"}
+    if daraz_cookie:
+        boot_hdrs["Cookie"] = daraz_cookie
+    with urlopen(Request(f"{base_url}?{boot_qs}", headers=boot_hdrs), timeout=15) as r0:
+        for sc in r0.headers.get_all("Set-Cookie") or []:
+            kv = sc.split(";", 1)[0]
+            if "=" in kv:
+                k, v = kv.split("=", 1)
+                jar[k.strip()] = v.strip()
+
+    tk = jar.get("_m_h5_tk", "").split("_")[0]
+    if not tk:
+        return []
+    cookie_hdr = "; ".join(f"{k}={v}" for k, v in jar.items())
+
+    offers = []
+    for cfg in app_configs.values():
+        try:
+            data_str = json.dumps(cfg, separators=(",", ":"))
+            t = str(int(time.time() * 1000))
+            sign = hashlib.md5(f"{tk}&{t}&{app_key}&{data_str}".encode("utf-8")).hexdigest()
+            qs = urlencode({
+                "jsv": "2.6.1", "appKey": app_key, "t": t, "sign": sign,
+                "api": api, "v": ver, "type": "originaljson", "dataType": "json", "data": data_str,
+            })
+            req = Request(f"{base_url}?{qs}", headers={"User-Agent": MOBILE_UA, "Cookie": cookie_hdr, "Referer": "https://pages.daraz.pk/"})
+            with urlopen(req, timeout=15) as resp:
+                body = resp.read().decode("utf-8", errors="ignore")
+            if '"voucherTabs":' in body:
+                app_offers, _ = parse_upr_live_offers(body, vc_url, now_pkt)
+                offers.extend(app_offers)
+        except Exception:
+            continue
+    return offers
+
+
+def fetch_konsacard_daraz_offers(now_pkt):
+    """Fetch live, freshly verified Daraz Pakistan bank card offers from KonsaCard."""
+    req = Request(
+        KONSACARD_DARAZ_URL,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,*/*",
+        },
+    )
+    with urlopen(req, timeout=20) as resp:
+        html = resp.read().decode("utf-8", errors="ignore")
+
+    ver_m = re.search(r"Offers\s+verified[\s\S]{0,120}?([A-Z][a-z]+\s+\d{1,2},\s+\d{4})", html, re.I)
+    verified_label = ver_m.group(1) if ver_m else ""
+    if verified_label:
+        try:
+            ver_dt = datetime.strptime(verified_label, "%B %d, %Y").replace(tzinfo=PKT)
+            if (now_pkt - ver_dt).days > 30:
+                return [], f"stale ({verified_label})"
+        except ValueError:
+            pass
+
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S | re.I)
+    grouped = {}
+    for row in rows[1:]:
+        cells = [_strip_html(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row, re.S | re.I)]
+        if len(cells) < 7:
+            continue
+        raw_bank, card_name, _, details, disc_str, cap_str, days_str = cells[:7]
+        pct_m = re.search(r"(\d{1,2})\s*%", disc_str)
+        discount_pct = int(pct_m.group(1)) if pct_m else 0
+        if discount_pct <= 0 or discount_pct > MAX_TRUSTED_PERCENT:
+            continue
+        cap_m = re.search(r"([0-9,]+)", cap_str)
+        max_cap = int(cap_m.group(1).replace(",", "")) if cap_m else 0
+        canonical_bank = match_bank_name(raw_bank) or raw_bank
+        valid_days = _parse_days_list(f"{days_str} {details}")
+        gkey = (canonical_bank, discount_pct, details.lower(), max_cap, _days_key(valid_days))
+        if gkey not in grouped:
+            grouped[gkey] = {
+                "bank": canonical_bank,
+                "details": details,
+                "discount_pct": discount_pct,
+                "max_cap": max_cap,
+                "valid_days": valid_days,
+                "cards": [],
+            }
+        if card_name and card_name not in grouped[gkey]["cards"]:
+            grouped[gkey]["cards"].append(card_name)
+
+    offers = []
+    for g in grouped.values():
+        is_wallet = g["bank"] in DIGITAL_WALLETS
+        cards = g["cards"]
+        card_summary = f"{', '.join(cards[:2])} +{len(cards)-2} more" if len(cards) > 2 else ", ".join(cards)
+        disp = f"{g['discount_pct']}% OFF" + (f" (Cap Rs. {g['max_cap']:,})" if g["max_cap"] > 0 else "")
+        days_label = ", ".join(g["valid_days"])
+        cap_text = f"Cap Rs. {g['max_cap']:,}" if g["max_cap"] > 0 else "See Bank T&C"
+        offers.append({
+            "id": f"kc-{re.sub(r'[^a-z0-9]', '', g['bank'].lower())}-{g['discount_pct']}pct-{_days_key(g['valid_days'])}",
+            "section": "Wallet Vouchers" if is_wallet else "Bank Vouchers",
+            "issuer": g["bank"],
+            "title": f"{g['details']}" + (f" — {card_summary}" if card_summary else ""),
+            "discountPercent": g["discount_pct"],
+            "discountDisplay": disp,
+            "minSpendPkr": 0,
+            "maxCapPkr": g["max_cap"],
+            "maxCapText": f"{cap_text} · {days_label}" + (f" ({card_summary})" if card_summary else ""),
+            "validDays": g["valid_days"],
+            "validityWindow": f"Verified {verified_label}" if verified_label else f"Active ({now_pkt.strftime('%d/%m/%Y')})",
+            "status": "Verified Bank Partner Offer",
+            "sourceUrl": KONSACARD_DARAZ_URL,
+        })
+    return offers, (verified_label or now_pkt.strftime("%Y-%m-%d"))
+
+
+def fetch_disco_daraz_offers(now_pkt):
+    """Fetch live, non-expired Daraz & Daraz Super Sunday bank card T&Cs from Disco.pk."""
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,*/*",
+    }
+    today_iso = now_pkt.strftime("%Y-%m-%d")
+    detail_paths = set()
+    for m_url in DISCO_MERCHANT_URLS:
+        try:
+            with urlopen(Request(m_url, headers=hdrs), timeout=15) as resp:
+                html = resp.read().decode("utf-8", errors="ignore")
+            for p_match in re.findall(r"/discount/[a-z0-9-]+", html, re.I):
+                detail_paths.add(p_match)
+        except Exception:
+            continue
+
+    offers = []
+    for rel_path in sorted(detail_paths)[:10]:
+        detail_url = f"https://www.disco.pk{rel_path}"
+        try:
+            with urlopen(Request(detail_url, headers=hdrs), timeout=15) as resp:
+                html = resp.read().decode("utf-8", errors="ignore")
+        except Exception:
+            continue
+
+        seller_bank = ""
+        valid_through = ""
+        for jm in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S | re.I):
+            try:
+                obj = json.loads(jm)
+                if isinstance(obj, dict) and obj.get("@type") == "Offer":
+                    seller = obj.get("seller")
+                    if isinstance(seller, dict) and seller.get("name"):
+                        seller_bank = str(seller["name"])
+                    if obj.get("validThrough"):
+                        valid_through = str(obj["validThrough"])
+            except Exception:
+                continue
+
+        if valid_through and re.match(r"^\d{4}-\d{2}-\d{2}", valid_through) and valid_through[:10] < today_iso:
+            continue
+
+        canonical_bank = (
+            match_bank_name(seller_bank)
+            or match_bank_name(rel_path.replace("-", " "))
+            or seller_bank
+            or "Bank Partner"
+        )
+        for block in html.split('class="offer-block-details"')[1:]:
+            t_m = re.search(r'class="offer-block-title"[^>]*>(.*?)</div>', block, re.S | re.I)
+            offer_title = _strip_html(t_m.group(1)) if t_m else ""
+            pct_m = re.search(r"(\d{1,2})\s*%", offer_title)
+            discount_pct = int(pct_m.group(1)) if pct_m else 0
+            if discount_pct <= 0 or discount_pct > MAX_TRUSTED_PERCENT:
+                continue
+
+            cards = [_strip_html(c) for c in re.findall(r'class="card-pill"[^>]*>(.*?)</div>', block, re.S | re.I)]
+            cards = [c for c in cards if c]
+            desc_lines = [_strip_html(d) for d in re.findall(r'class="desc-line"[^>]*>(.*?)</div>', block, re.S | re.I)]
+            desc_joined = f"{offer_title} {' '.join(desc_lines)}"
+
+            min_m = re.search(r"minimum\s+(?:order\s+value|spend)[^0-9]{0,20}(?:PKR|Rs\.?)\s*([0-9,]+)", desc_joined, re.I)
+            min_spend = int(min_m.group(1).replace(",", "")) if min_m else 0
+
+            cap_m = (
+                re.search(r"(?:capping|maximum[^.]{0,30}?(?:discount|cap))[^0-9]{0,20}(?:PKR|Rs\.?)\s*([0-9,]+)", desc_joined, re.I)
+                or re.search(r"maximum\s+(?:PKR|Rs\.?)\s*([0-9,]+)", desc_joined, re.I)
+            )
+            max_cap = int(cap_m.group(1).replace(",", "")) if cap_m else 0
+
+            valid_days = _parse_days_list(desc_joined)
+            is_wallet = canonical_bank in DIGITAL_WALLETS
+            card_summary = f"{', '.join(cards[:2])} +{len(cards)-2} more" if len(cards) > 2 else ", ".join(cards)
+            disp = f"{discount_pct}% OFF" + (f" (Cap Rs. {max_cap:,})" if max_cap > 0 else "")
+            days_label = ", ".join(valid_days)
+            cap_text = f"Cap Rs. {max_cap:,}" if max_cap > 0 else "See Bank T&C"
+            valid_label = f"Valid until {valid_through[8:10]}/{valid_through[5:7]}/{valid_through[:4]}" if len(valid_through) >= 10 else f"Active ({now_pkt.strftime('%d/%m/%Y')})"
+            offers.append({
+                "id": f"disco-{re.sub(r'[^a-z0-9]', '', canonical_bank.lower())}-{discount_pct}pct-{_days_key(valid_days)}",
+                "section": "Wallet Vouchers" if is_wallet else "Bank Vouchers",
+                "issuer": canonical_bank,
+                "title": f"{offer_title}" + (f" — {card_summary}" if card_summary else ""),
+                "discountPercent": discount_pct,
+                "discountDisplay": disp,
+                "minSpendPkr": min_spend,
+                "maxCapPkr": max_cap,
+                "maxCapText": f"{cap_text} · {days_label}" + (f" ({card_summary})" if card_summary else ""),
+                "validDays": valid_days,
+                "validityWindow": valid_label,
+                "status": "Verified Bank Partner Offer",
+                "sourceUrl": detail_url,
+            })
+
+    return offers, len(detail_paths)
+
+
 def deduplicate_offers(offers):
     best = {}
     for o in offers:
         key = (
             re.sub(r"[^a-z0-9]", "", o["issuer"].lower()),
             int(o.get("discountPercent") or 0),
-            int(o.get("minSpendPkr") or 0),
-            int(o.get("maxCapPkr") or 0),
+            _days_key(o.get("validDays") or ["Everyday"]),
         )
         score = (
-            (2 if o.get("maxCapPkr", 0) > 0 else 0)
-            + (2 if o.get("minSpendPkr", 0) > 0 else 0)
-            + (1 if "Collectible" in str(o.get("status", "")) else 0)
+            (3 if o.get("maxCapPkr", 0) > 0 else 0)
+            + (3 if o.get("minSpendPkr", 0) > 0 else 0)
+            + (2 if "Collectible" in str(o.get("status", "")) else 0)
+            + (1 if len(str(o.get("title", ""))) > 20 else 0)
         )
-        if key not in best or score > best[key][0]:
-            best[key] = (score, o)
+        if key not in best:
+            best[key] = (score, dict(o))
+        else:
+            prev_score, prev_o = best[key]
+            merged = dict(o) if score > prev_score else dict(prev_o)
+            other = prev_o if score > prev_score else o
+            if merged.get("minSpendPkr", 0) <= 0 and other.get("minSpendPkr", 0) > 0:
+                merged["minSpendPkr"] = other["minSpendPkr"]
+            if merged.get("maxCapPkr", 0) <= 0 and other.get("maxCapPkr", 0) > 0:
+                merged["maxCapPkr"] = other["maxCapPkr"]
+                if merged.get("discountPercent", 0) > 0 and "Cap" not in str(merged.get("discountDisplay", "")):
+                    merged["discountDisplay"] = f"{merged['discountPercent']}% OFF (Cap Rs. {merged['maxCapPkr']:,})"
+            best[key] = (max(score, prev_score), merged)
     items = [v[1] for v in best.values()]
     items.sort(key=lambda x: (-int(x.get("discountPercent") or 0), x["issuer"].lower()))
     return items
@@ -893,6 +1201,12 @@ def main():
             )
             print(f"[{now_pkt.isoformat()}] Live Voucher Center OK ({auth_label}): {len(vc_offers)} live offer(s), tabs={vc_tabs}")
             log_vc_non_pii_summary(vc_html)
+            try:
+                app_vouchers = fetch_daraz_app_vouchers_from_vc(vc_html, vc_url, now_pkt, daraz_cookie=daraz_cookie)
+                raw_offers.extend(app_vouchers)
+                print(f"[{now_pkt.isoformat()}] Daraz App-Platform MTOP Replay OK: {len(app_vouchers)} app voucher(s)")
+            except Exception as exc:
+                errors.append(f"Daraz App MTOP: {exc}")
         else:
             errors.append(f"Voucher Center HTTP {st}")
     except Exception as exc:
@@ -921,7 +1235,7 @@ def main():
                     for m in re.finditer(r"wh_pid=([^&\"'<> ]+)", unesc_hub):
                         sub_pid = unquote(m.group(1))
                         low_sub = sub_pid.lower()
-                        if any(k in low_sub for k in ("paymentpartner", "payment-promotions", "bank-discount", "voucher")):
+                        if any(k in low_sub for k in ("paymentpartner", "bankpartner", "payment-promotions", "bank-discount", "voucher")):
                             sub_url = (
                                 "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router"
                                 f"?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid={sub_pid}"
@@ -932,6 +1246,21 @@ def main():
             errors.append(f"Hub {hub_url.split('wh_pid=')[-1]}: HTTP {exc.code}")
         except Exception as exc:
             errors.append(f"Hub: {exc}")
+
+    # 4. Live Verified Pakistani Bank-Card Aggregators (KonsaCard + Disco.pk — strict freshness/expiry enforced)
+    try:
+        kc_offers, kc_ver = fetch_konsacard_daraz_offers(now_pkt)
+        raw_offers.extend(kc_offers)
+        print(f"[{now_pkt.isoformat()}] KonsaCard Live Daraz OK (verified: {kc_ver}): {len(kc_offers)} bank card offer(s)")
+    except Exception as exc:
+        errors.append(f"KonsaCard: {exc}")
+
+    try:
+        disco_offers, disco_pages = fetch_disco_daraz_offers(now_pkt)
+        raw_offers.extend(disco_offers)
+        print(f"[{now_pkt.isoformat()}] Disco.pk Live Daraz OK ({disco_pages} pages): {len(disco_offers)} bank card offer(s)")
+    except Exception as exc:
+        errors.append(f"Disco.pk: {exc}")
 
     if sources_ok == 0:
         print(f"[CRITICAL] Could not reach Daraz.pk live sources ({errors}). Keeping prior state untouched.")

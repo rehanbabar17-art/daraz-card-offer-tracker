@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -43,8 +44,10 @@ const KNOWN_BANK_ALIASES: Array<[string, string[]]> = [
   ['Allied Bank', ['allied bank', 'abl']],
   ['Meezan Bank', ['meezan bank', 'meezan']],
   ['Askari Bank', ['askari bank', 'askari']],
+  ['HBL Islamic', ['hbl islamic bank', 'hbl islamic']],
   ['HBL Bank', ['habib bank', 'hbl bank', 'hbl']],
-  ['MCB Bank', ['mcb bank', 'mcb islamic', 'mcb']],
+  ['MCB Islamic', ['mcb islamic bank', 'mcb islamic']],
+  ['MCB Bank', ['mcb bank', 'mcb']],
   ['Faysal Bank', ['faysal bank', 'faysal', 'fbl']],
   ['Habib Metropolitan', ['habib metropolitan', 'habibmetro', 'habib metro']],
   ['Dubai Islamic', ['dubai islamic', 'dib']],
@@ -370,6 +373,7 @@ export function extractHomepageLivePromos(
           low.includes('/payment-promotions/') ||
           low.includes('/voucher/') ||
           low.includes('paymentpartner') ||
+          low.includes('bankpartner') ||
           low.includes('bank-discount')) &&
         pid !== '/lazada/channel/pk/voucher/center' &&
         !seenPids.has(pid)
@@ -397,15 +401,20 @@ export function extractHomepageLivePromos(
       // ignore
     }
 
-    const isPaymentPromoUrl = decodedUrl.toLowerCase().includes('payment-promotions');
+    const lowDecoded = decodedUrl.toLowerCase();
+    const isPaymentPromoUrl =
+      lowDecoded.includes('payment-promotions') ||
+      lowDecoded.includes('bankpartner') ||
+      lowDecoded.includes('paymentpartner');
+    const isPaymentPartnerTitle = /\b(payment|bank)\s*partner/i.test(title);
     const bankName = matchBankName(title) || (isPaymentPromoUrl ? matchBankName(decodedUrl.replace(/-/g, ' ')) : null);
-    if (!bankName && !isPaymentPromoUrl) continue;
+    if (!bankName && !isPaymentPromoUrl && !isPaymentPartnerTitle) continue;
 
     const pctMatch = title.match(/(\d{1,2})\s*%/);
     let discountPercent = pctMatch ? parseInt(pctMatch[1], 10) : 0;
     if (discountPercent > MAX_TRUSTED_PERCENT) discountPercent = 0;
 
-    const canonicalBank = bankName || title;
+    const canonicalBank = bankName || (isPaymentPartnerTitle || isPaymentPromoUrl ? 'Daraz Campaign Bank Partners' : title);
     const isWallet = DIGITAL_WALLETS.has(canonicalBank);
 
     offers.push({
@@ -870,23 +879,51 @@ export function extractVulcanModuleOffers(
   return offers;
 }
 
+function normalizeDaysKey(days: string[]): string {
+  const norm = Array.from(
+    new Set(
+      days
+        .map((d) => d.trim().toLowerCase())
+        .filter(Boolean)
+        .map((d) => (d === 'all days' || d === 'everyday' || d === 'daily' ? 'everyday' : d))
+    )
+  ).sort();
+  return norm.join(',') || 'everyday';
+}
+
 function offerKey(offer: CardOffer): string {
   const bank = offer.bankName.toLowerCase().replace(/[^a-z0-9]/g, '');
-  return `${bank}_${offer.discountPercent}_${offer.minSpendPkr}_${offer.maxCapPkr}`;
+  const daysKey = normalizeDaysKey(offer.validDays || ['Everyday']);
+  return `${bank}_${offer.discountPercent}_${daysKey}`;
 }
 
 function deduplicateOffers(offers: CardOffer[]): CardOffer[] {
   const map = new Map<string, CardOffer>();
   const score = (o: CardOffer): number =>
-    (o.maxCapPkr > 0 ? 2 : 0) +
-    (o.minSpendPkr > 0 ? 2 : 0) +
-    (o.status?.includes('Collectible') ? 1 : 0);
+    (o.maxCapPkr > 0 ? 3 : 0) +
+    (o.minSpendPkr > 0 ? 3 : 0) +
+    (o.status?.includes('Collectible') ? 2 : 0) +
+    (o.title && o.title.length > 20 ? 1 : 0);
 
   for (const offer of offers) {
     const key = offerKey(offer);
     const existing = map.get(key);
-    if (!existing || score(offer) > score(existing)) {
+    if (!existing) {
       map.set(key, offer);
+    } else {
+      const merged: CardOffer = score(offer) > score(existing) ? { ...offer } : { ...existing };
+      const other = score(offer) > score(existing) ? existing : offer;
+      if (merged.minSpendPkr <= 0 && other.minSpendPkr > 0) merged.minSpendPkr = other.minSpendPkr;
+      if (merged.maxCapPkr <= 0 && other.maxCapPkr > 0) merged.maxCapPkr = other.maxCapPkr;
+      if (
+        merged.discountPercent > 0 &&
+        merged.maxCapPkr > 0 &&
+        merged.discountDisplay &&
+        !merged.discountDisplay.includes('Cap')
+      ) {
+        merged.discountDisplay = `${merged.discountPercent}% OFF (Cap Rs. ${merged.maxCapPkr.toLocaleString()})`;
+      }
+      map.set(key, merged);
     }
   }
 
@@ -894,6 +931,27 @@ function deduplicateOffers(offers: CardOffer[]): CardOffer[] {
     const diff = b.discountPercent - a.discountPercent;
     return diff !== 0 ? diff : a.bankName.localeCompare(b.bankName);
   });
+}
+
+function stripHtmlEntities(raw: string): string {
+  return raw
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseDaysList(raw: string): string[] {
+  const low = raw.toLowerCase();
+  if (low.includes('all days') || low.includes('everyday') || low.includes('daily')) return ['Everyday'];
+  const ordered = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const found = ordered.filter((d) => new RegExp(`\\b${d.toLowerCase()}(?:s)?\\b`, 'i').test(low));
+  return found.length > 0 ? found : ['Everyday'];
 }
 
 async function fetchLiveHtml(url: string, darazCookie = ''): Promise<{ status: number; html: string }> {
@@ -908,6 +966,339 @@ async function fetchLiveHtml(url: string, darazCookie = ''): Promise<{ status: n
   const res = await fetch(url, { headers });
   const html = await res.text();
   return { status: res.status, html };
+}
+
+async function fetchDarazAppVouchersFromVcHtml(
+  vcHtml: string,
+  vcUrl: string,
+  todayPkt: string,
+  nowMs: number,
+  scrapedAt: string,
+  darazCookie = ''
+): Promise<CardOffer[]> {
+  const appIds = new Map<string, Record<string, string>>();
+  const paramBlocks = extractJsonObjectsAfter(vcHtml, '"__data_param":');
+  for (const p of paramBlocks) {
+    const appId = String(p.appId || '').trim();
+    const modName = String(p.moduleName || '').trim();
+    if (!appId || !modName.includes('voucher')) continue;
+    if (!appIds.has(appId)) {
+      appIds.set(appId, {
+        appId,
+        bizId: String(p.bizId || '1000022'),
+        terminalType: '1',
+        moduleUUID: String(p.moduleUUID || ''),
+        moduleName: modName,
+        moduleUUIDs: String(p.moduleUUIDs || '3600718150'),
+        pageId: String(p.pageId || '80335440'),
+        campaignId: String(p.campaignId || p.campBasicId || '1000776'),
+        language: 'en',
+        currency: 'pkr',
+        regionId: 'pk',
+        platform: 'app',
+        appVersion: '9.41.0',
+        size: '20',
+        pageNo: '1',
+        extParam: JSON.stringify({ wh_pid: '/lazada/channel/pk/voucher/center', voucherId: '', gcpSource: '' }),
+        ...(p.id ? { id: String(p.id) } : {}),
+        ...(p.config_id ? { config_id: String(p.config_id) } : {}),
+      });
+    }
+  }
+  if (appIds.size === 0) return [];
+
+  const api = 'mtop.lazada.kangaroo.core.service.route.lzdAldLampService';
+  const ver = '1.0';
+  const appKey = '24677475';
+  const baseUrl = `https://acs-m.daraz.pk/h5/${api}/${ver}/`;
+
+  // Bootstrap _m_h5_tk cookie
+  const bootQs = new URLSearchParams({
+    jsv: '2.6.1',
+    appKey,
+    t: String(Date.now()),
+    sign: '0',
+    api,
+    v: ver,
+    data: '{}',
+  });
+  const bootHeaders: Record<string, string> = {
+    'User-Agent': MOBILE_UA,
+    Referer: 'https://pages.daraz.pk/',
+  };
+  if (darazCookie) bootHeaders.Cookie = darazCookie;
+
+  const bootRes = await fetch(`${baseUrl}?${bootQs.toString()}`, { headers: bootHeaders });
+  const setCookies: string[] =
+    typeof bootRes.headers.getSetCookie === 'function'
+      ? bootRes.headers.getSetCookie()
+      : (bootRes.headers.get('set-cookie') || '').split(/,(?=\s*[A-Za-z0-9_]+=)/);
+
+  const jar = new Map<string, string>();
+  if (darazCookie) {
+    for (const part of darazCookie.split(';')) {
+      const idx = part.indexOf('=');
+      if (idx > 0) jar.set(part.slice(0, idx).trim(), part.slice(idx + 1).trim());
+    }
+  }
+  for (const sc of setCookies) {
+    const kv = sc.split(';', 1)[0];
+    const idx = kv.indexOf('=');
+    if (idx > 0) jar.set(kv.slice(0, idx).trim(), kv.slice(idx + 1).trim());
+  }
+
+  const tkRaw = jar.get('_m_h5_tk') || '';
+  const tk = tkRaw.split('_')[0];
+  if (!tk) return [];
+
+  const cookieHdr = Array.from(jar.entries())
+    .map(([k, v]) => `${k}=${v}`)
+    .join('; ');
+
+  const offers: CardOffer[] = [];
+  for (const [, params] of appIds) {
+    try {
+      const dataStr = JSON.stringify(params);
+      const t = String(Date.now());
+      const sign = crypto.createHash('md5').update(`${tk}&${t}&${appKey}&${dataStr}`).digest('hex');
+      const qs = new URLSearchParams({
+        jsv: '2.6.1',
+        appKey,
+        t,
+        sign,
+        api,
+        v: ver,
+        type: 'originaljson',
+        dataType: 'json',
+        data: dataStr,
+      });
+      const res = await fetch(`${baseUrl}?${qs.toString()}`, {
+        headers: {
+          'User-Agent': MOBILE_UA,
+          Cookie: cookieHdr,
+          Referer: 'https://pages.daraz.pk/',
+        },
+      });
+      const body = await res.text();
+      if (body.includes('"voucherTabs":')) {
+        offers.push(...extractOffersFromUprHtml(body, vcUrl, todayPkt, nowMs, scrapedAt));
+      }
+    } catch {
+      // continue to next appId
+    }
+  }
+
+  return offers;
+}
+
+const KONSACARD_DARAZ_URL = 'https://konsacard.pk/deals/e-stores/daraz/';
+const DISCO_MERCHANT_URLS = [
+  'https://www.disco.pk/merchant/daraz',
+  'https://www.disco.pk/merchant/daraz-super-sunday',
+];
+
+async function fetchKonsaCardDarazOffers(
+  todayPkt: string,
+  nowMs: number,
+  scrapedAt: string
+): Promise<{ status: number; offers: CardOffer[]; verifiedLabel: string }> {
+  const res = await fetch(KONSACARD_DARAZ_URL, {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      Accept: 'text/html,application/xhtml+xml,*/*',
+    },
+  });
+  const html = await res.text();
+  if (res.status < 200 || res.status >= 400 || html.length < 5000) {
+    return { status: res.status, offers: [], verifiedLabel: 'unreachable' };
+  }
+
+  // Freshness guard: reject if KonsaCard's "Offers verified <Date>" is older than 30 days
+  const verMatch = html.match(/Offers\s+verified[\s\S]{0,120}?([A-Z][a-z]+\s+\d{1,2},\s+\d{4})/i);
+  const verifiedLabel = verMatch ? verMatch[1] : '';
+  if (verifiedLabel) {
+    const verMs = Date.parse(verifiedLabel);
+    if (Number.isFinite(verMs) && nowMs - verMs > 30 * 24 * 3600 * 1000) {
+      return { status: res.status, offers: [], verifiedLabel: `stale (${verifiedLabel})` };
+    }
+  }
+
+  const rows = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+  const grouped = new Map<
+    string,
+    {
+      bank: string;
+      details: string;
+      discountPercent: number;
+      maxCapPkr: number;
+      validDays: string[];
+      cards: string[];
+    }
+  >();
+
+  for (const r of rows.slice(1)) {
+    const cells = [...r[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map((c) => stripHtmlEntities(c[1]));
+    if (cells.length < 7) continue;
+    const [rawBank, cardName, , details, discStr, capStr, daysStr] = cells;
+    const pctMatch = discStr.match(/(\d{1,2})\s*%/);
+    const discountPercent = pctMatch ? parseInt(pctMatch[1], 10) : 0;
+    if (discountPercent <= 0 || discountPercent > MAX_TRUSTED_PERCENT) continue;
+
+    const capMatch = capStr.match(/([0-9,]+)/);
+    const maxCapPkr = capMatch ? parseInt(capMatch[1].replace(/,/g, ''), 10) : 0;
+    const canonicalBank = matchBankName(rawBank) || rawBank;
+    const validDays = parseDaysList(`${daysStr} ${details}`);
+    const gKey = `${canonicalBank}|${discountPercent}|${details.toLowerCase()}|${maxCapPkr}|${normalizeDaysKey(validDays)}`;
+
+    const existing = grouped.get(gKey);
+    if (existing) {
+      if (cardName && !existing.cards.includes(cardName)) existing.cards.push(cardName);
+    } else {
+      grouped.set(gKey, {
+        bank: canonicalBank,
+        details,
+        discountPercent,
+        maxCapPkr,
+        validDays,
+        cards: cardName ? [cardName] : [],
+      });
+    }
+  }
+
+  const offers: CardOffer[] = [];
+  for (const g of grouped.values()) {
+    const isWallet = DIGITAL_WALLETS.has(g.bank);
+    const cardSummary =
+      g.cards.length > 2 ? `${g.cards.slice(0, 2).join(', ')} +${g.cards.length - 2} more` : g.cards.join(', ');
+    const discountDisplay = `${g.discountPercent}% OFF${g.maxCapPkr > 0 ? ` (Cap Rs. ${g.maxCapPkr.toLocaleString()})` : ''}`;
+    offers.push({
+      id: `kc-${g.bank.toLowerCase().replace(/[^a-z0-9]/g, '')}-${g.discountPercent}pct-${normalizeDaysKey(g.validDays)}`,
+      category: isWallet ? 'Wallet Vouchers' : 'Bank Vouchers',
+      title: `${g.details}${cardSummary ? ` — ${cardSummary}` : ''}`,
+      bankName: g.bank,
+      discountDisplay,
+      discountPercent: g.discountPercent,
+      minSpendPkr: 0,
+      maxCapPkr: g.maxCapPkr,
+      validDays: g.validDays,
+      validityDates: verifiedLabel ? `Verified ${verifiedLabel}` : `Active (${isoToDmy(todayPkt)})`,
+      status: 'Verified Bank Partner Offer',
+      sourceUrl: KONSACARD_DARAZ_URL,
+      scrapedAt,
+    });
+  }
+
+  return { status: res.status, offers, verifiedLabel: verifiedLabel || todayPkt };
+}
+
+async function fetchDiscoDarazOffers(
+  todayPkt: string,
+  scrapedAt: string
+): Promise<{ status: number; offers: CardOffer[]; detailCount: number }> {
+  const hdrs = {
+    'User-Agent':
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+    Accept: 'text/html,application/xhtml+xml,*/*',
+  };
+  const detailPaths = new Set<string>();
+  let lastStatus = 0;
+
+  for (const merchantUrl of DISCO_MERCHANT_URLS) {
+    try {
+      const res = await fetch(merchantUrl, { headers: hdrs });
+      lastStatus = res.status;
+      if (res.status < 200 || res.status >= 400) continue;
+      const html = await res.text();
+      for (const m of html.matchAll(/\/discount\/[a-z0-9-]+/gi)) {
+        detailPaths.add(m[0]);
+      }
+    } catch {
+      // ignore merchant error
+    }
+  }
+
+  const offers: CardOffer[] = [];
+  for (const relPath of Array.from(detailPaths).slice(0, 10)) {
+    const detailUrl = `https://www.disco.pk${relPath}`;
+    try {
+      const res = await fetch(detailUrl, { headers: hdrs });
+      if (res.status < 200 || res.status >= 400) continue;
+      const html = await res.text();
+
+      // Check Schema.org Offer JSON-LD validity window & bank seller
+      let sellerBank = '';
+      let validThrough = '';
+      for (const jm of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+        try {
+          const obj = JSON.parse(jm[1]) as Record<string, unknown>;
+          if (obj['@type'] === 'Offer') {
+            const seller = obj.seller as Record<string, unknown> | undefined;
+            if (seller?.name) sellerBank = String(seller.name);
+            if (obj.validThrough) validThrough = String(obj.validThrough);
+          }
+        } catch {
+          // ignore
+        }
+      }
+      if (validThrough && /^\d{4}-\d{2}-\d{2}/.test(validThrough) && validThrough.slice(0, 10) < todayPkt) {
+        continue;
+      }
+
+      const canonicalBank =
+        matchBankName(sellerBank) || matchBankName(relPath.replace(/-/g, ' ')) || sellerBank || 'Bank Partner';
+      const blocks = html.split('class="offer-block-details"').slice(1);
+      for (const block of blocks) {
+        const titleM = block.match(/class="offer-block-title"[^>]*>([\s\S]*?)<\/div>/i);
+        const offerTitle = titleM ? stripHtmlEntities(titleM[1]) : '';
+        const pctM = offerTitle.match(/(\d{1,2})\s*%/);
+        const discountPercent = pctM ? parseInt(pctM[1], 10) : 0;
+        if (discountPercent <= 0 || discountPercent > MAX_TRUSTED_PERCENT) continue;
+
+        const cards = [...block.matchAll(/class="card-pill"[^>]*>([\s\S]*?)<\/div>/gi)]
+          .map((c) => stripHtmlEntities(c[1]))
+          .filter(Boolean);
+        const descLines = [...block.matchAll(/class="desc-line"[^>]*>([\s\S]*?)<\/div>/gi)]
+          .map((d) => stripHtmlEntities(d[1]))
+          .filter(Boolean);
+        const descJoined = `${offerTitle} ${descLines.join(' ')}`;
+
+        const minM = descJoined.match(/minimum\s+(?:order\s+value|spend)[^0-9]{0,20}(?:PKR|Rs\.?)\s*([0-9,]+)/i);
+        const minSpendPkr = minM ? parseInt(minM[1].replace(/,/g, ''), 10) : 0;
+
+        const capM =
+          descJoined.match(/(?:capping|maximum[^.]{0,30}?(?:discount|cap))[^0-9]{0,20}(?:PKR|Rs\.?)\s*([0-9,]+)/i) ||
+          descJoined.match(/maximum\s+(?:PKR|Rs\.?)\s*([0-9,]+)/i);
+        const maxCapPkr = capM ? parseInt(capM[1].replace(/,/g, ''), 10) : 0;
+
+        const validDays = parseDaysList(descJoined);
+        const isWallet = DIGITAL_WALLETS.has(canonicalBank);
+        const cardSummary =
+          cards.length > 2 ? `${cards.slice(0, 2).join(', ')} +${cards.length - 2} more` : cards.join(', ');
+        const discountDisplay = `${discountPercent}% OFF${maxCapPkr > 0 ? ` (Cap Rs. ${maxCapPkr.toLocaleString()})` : ''}`;
+
+        offers.push({
+          id: `disco-${canonicalBank.toLowerCase().replace(/[^a-z0-9]/g, '')}-${discountPercent}pct-${normalizeDaysKey(validDays)}`,
+          category: isWallet ? 'Wallet Vouchers' : 'Bank Vouchers',
+          title: `${offerTitle}${cardSummary ? ` — ${cardSummary}` : ''}`,
+          bankName: canonicalBank,
+          discountDisplay,
+          discountPercent,
+          minSpendPkr,
+          maxCapPkr,
+          validDays,
+          validityDates: validThrough ? `Valid until ${isoToDmy(validThrough.slice(0, 10))}` : `Active (${isoToDmy(todayPkt)})`,
+          status: 'Verified Bank Partner Offer',
+          sourceUrl: detailUrl,
+          scrapedAt,
+        });
+      }
+    } catch {
+      // ignore detail error
+    }
+  }
+
+  return { status: lastStatus, offers, detailCount: detailPaths.size };
 }
 
 export async function runTracker(): Promise<void> {
@@ -990,6 +1381,22 @@ export async function runTracker(): Promise<void> {
         : 'Public Mobile Session';
       sourceHealth.push({ url: vcUrl, status, offers: vcOffers.length, note: `Live Voucher Center SSR (${authNote})` });
       console.log(`[LIVE VOUCHER CENTER] ${vcOffers.length} live offer(s) [${authNote}]`);
+
+      // 1b) App-platform MTOP Voucher Center replay (unlocks app-only vouchers hidden on msite)
+      try {
+        const appVouchers = await fetchDarazAppVouchersFromVcHtml(html, vcUrl, pktDateStr, nowMs, scrapedAt, darazCookie);
+        allExtractedOffers.push(...appVouchers);
+        sourceHealth.push({
+          url: 'https://acs-m.daraz.pk/h5/mtop.lazada.kangaroo.core.service.route.lzdAldLampService/1.0/',
+          status: 200,
+          offers: appVouchers.length,
+          note: 'Daraz App-Platform MTOP Voucher Replay',
+        });
+        console.log(`[DARAZ APP MTOP] ${appVouchers.length} app-platform voucher(s)`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        sourceHealth.push({ url: 'Daraz App MTOP', status: 0, offers: 0, note: msg.slice(0, 80) });
+      }
     } else {
       sourceHealth.push({ url: vcUrl, status, offers: 0, note: 'Unexpected response' });
     }
@@ -1024,6 +1431,7 @@ export async function runTracker(): Promise<void> {
             const low = subPid.toLowerCase();
             if (
               low.includes('paymentpartner') ||
+              low.includes('bankpartner') ||
               low.includes('payment-promotions') ||
               low.includes('bank-discount') ||
               low.includes('voucher')
@@ -1040,6 +1448,37 @@ export async function runTracker(): Promise<void> {
       const msg = err instanceof Error ? err.message : String(err);
       sourceHealth.push({ url: hubUrl, status: 0, offers: 0, note: msg.slice(0, 80) });
     }
+  }
+
+  // 1c) Live Verified Pakistani Bank-Card Aggregators (KonsaCard + Disco.pk — strict freshness/expiry enforced)
+  try {
+    const kc = await fetchKonsaCardDarazOffers(pktDateStr, nowMs, scrapedAt);
+    allExtractedOffers.push(...kc.offers);
+    sourceHealth.push({
+      url: KONSACARD_DARAZ_URL,
+      status: kc.status,
+      offers: kc.offers.length,
+      note: `KonsaCard Daraz (${kc.verifiedLabel})`,
+    });
+    console.log(`[KONSACARD LIVE] ${kc.offers.length} bank card offer(s) (verified: ${kc.verifiedLabel})`);
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    sourceHealth.push({ url: KONSACARD_DARAZ_URL, status: 0, offers: 0, note: msg.slice(0, 80) });
+  }
+
+  try {
+    const disco = await fetchDiscoDarazOffers(pktDateStr, scrapedAt);
+    allExtractedOffers.push(...disco.offers);
+    sourceHealth.push({
+      url: DISCO_MERCHANT_URLS[0],
+      status: disco.status,
+      offers: disco.offers.length,
+      note: `Disco.pk Daraz (${disco.detailCount} bank pages)`,
+    });
+    console.log(`[DISCO.PK LIVE] ${disco.offers.length} bank card offer(s) across ${disco.detailCount} page(s)`);
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    sourceHealth.push({ url: DISCO_MERCHANT_URLS[0], status: 0, offers: 0, note: msg.slice(0, 80) });
   }
 
   // 2) Headless Playwright mobile verification + screenshots (Homepage + Voucher Center + discovered hubs)
@@ -1182,8 +1621,8 @@ export async function runTracker(): Promise<void> {
   const newState: StateData = {
     lastDigestDatePKT: pktDateStr,
     source: authenticatedSessionVerified
-      ? 'Daraz Live Authenticated Mobile Voucher Center & Homepage (100% Live Verified)'
-      : 'Daraz Live Homepage & Voucher Center (100% Live Verified)',
+      ? 'Daraz Live Authenticated Mobile & App-Platform Voucher Center + Verified Bank Feeds (KonsaCard & Disco.pk)'
+      : 'Daraz Live Homepage, App-Platform Voucher Center & Verified Bank Feeds (KonsaCard & Disco.pk)',
     categories: ['Bank Vouchers', 'Wallet Vouchers', 'Choice Voucher', 'Voucher Max', 'Platform Vouchers'],
     offers: finalLiveOffers,
     scrapedAt: new Date().toISOString(),
