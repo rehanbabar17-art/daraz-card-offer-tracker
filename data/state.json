@@ -24,7 +24,7 @@
       "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "kc-hblislamic-20pct-everyday",
@@ -41,7 +41,7 @@
       "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "kc-mcbislamic-20pct-everyday",
@@ -58,26 +58,26 @@
       "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
-      "id": "disco-mcbbank-15pct-friday,saturday,sunday",
+      "id": "kc-mcbbank-15pct-friday,saturday,sunday",
       "category": "Bank Vouchers",
       "title": "15% off on Every Friday, Saturday & Sunday — Visa Signature Debit Card",
       "bankName": "MCB Bank",
       "discountDisplay": "15% OFF (Cap Rs. 1,500)",
       "discountPercent": 15,
-      "minSpendPkr": 3000,
+      "minSpendPkr": 0,
       "maxCapPkr": 1500,
       "validDays": [
         "Friday",
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Valid until 31/12/2026",
+      "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "kc-mcbislamic-15pct-everyday",
@@ -94,7 +94,7 @@
       "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "kc-hblbank-12pct-monday,sunday,tuesday",
@@ -113,7 +113,7 @@
       "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "kc-hblislamic-12pct-monday,sunday,tuesday",
@@ -132,7 +132,7 @@
       "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "kc-mcbislamic-12pct-monday,sunday,tuesday",
@@ -151,24 +151,24 @@
       "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
-      "id": "disco-askaribank-10pct-saturday",
+      "id": "kc-askaribank-10pct-saturday",
       "category": "Bank Vouchers",
       "title": "Additional 10% off — Askari Classic Credit Card, Askari Gold Credit Card +6 more",
       "bankName": "Askari Bank",
-      "discountDisplay": "10% OFF (Cap Rs. 1,000)",
+      "discountDisplay": "10% OFF",
       "discountPercent": 10,
       "minSpendPkr": 0,
-      "maxCapPkr": 1000,
+      "maxCapPkr": 0,
       "validDays": [
         "Saturday"
       ],
-      "validityDates": "Valid until 31/12/2026",
+      "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
-      "sourceUrl": "https://www.disco.pk/discount/askari-daraz-13983604",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "kc-hblbank-10pct-wednesday",
@@ -185,7 +185,7 @@
       "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "kc-hblislamic-10pct-wednesday",
@@ -202,62 +202,45 @@
       "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
-      "id": "disco-mcbbank-10pct-friday,saturday,sunday",
+      "id": "kc-mcbbank-10pct-friday,saturday,sunday",
       "category": "Bank Vouchers",
       "title": "10% off on Every Friday, Saturday & Sunday — Visa Platinum Credit Card, Visa Platinum Debit Card",
       "bankName": "MCB Bank",
       "discountDisplay": "10% OFF (Cap Rs. 1,000)",
       "discountPercent": 10,
-      "minSpendPkr": 3000,
+      "minSpendPkr": 0,
       "maxCapPkr": 1000,
       "validDays": [
         "Friday",
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Valid until 31/12/2026",
+      "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
-      "id": "disco-standardchartered-10pct-sunday",
+      "id": "kc-mcbbank-8pct-friday,saturday,sunday",
       "category": "Bank Vouchers",
-      "title": "Pakistan - 10% Discount at Daraz Super Sunday — All Card Types",
-      "bankName": "Standard Chartered",
-      "discountDisplay": "10% OFF (Cap Rs. 1,000)",
-      "discountPercent": 10,
-      "minSpendPkr": 0,
-      "maxCapPkr": 1000,
-      "validDays": [
-        "Sunday"
-      ],
-      "validityDates": "Valid until 31/12/2026",
-      "status": "Verified Bank Partner Offer",
-      "sourceUrl": "https://www.disco.pk/discount/scb-daraz-super-sunday-58402",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
-    },
-    {
-      "id": "disco-mcbbank-8pct-friday,saturday,sunday",
-      "category": "Bank Vouchers",
-      "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, Visa Gold Debit Card +3 more",
+      "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, PayPak Gold Debit Card +3 more",
       "bankName": "MCB Bank",
       "discountDisplay": "8% OFF (Cap Rs. 800)",
       "discountPercent": 8,
-      "minSpendPkr": 3000,
+      "minSpendPkr": 0,
       "maxCapPkr": 800,
       "validDays": [
         "Friday",
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Valid until 31/12/2026",
+      "validityDates": "Verified November 28, 2026",
       "status": "Verified Bank Partner Offer",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "vc-choicevoucher-6-min699",
@@ -274,7 +257,7 @@
       "validityDates": "26/11/2026 - 03/12/2026",
       "status": "Collectible Now",
       "sourceUrl": "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/channel/pk/voucher/center",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     },
     {
       "id": "hp-darazcampaignbankpartners-0pct",
@@ -291,8 +274,8 @@
       "validityDates": "Active Today (29/11/2026)",
       "status": "Live on Daraz Homepage",
       "sourceUrl": "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/bankpartners",
-      "scrapedAt": "2026-11-29T02:11:30.738Z"
+      "scrapedAt": "2026-11-29T03:00:55.174Z"
     }
   ],
-  "scrapedAt": "2026-11-29T02:11:42.495Z"
+  "scrapedAt": "2026-11-29T03:02:11.793Z"
 }
