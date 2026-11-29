@@ -2,15 +2,15 @@
   "mode": "live-only",
   "authenticated_mobile_session": false,
   "last_notified_pkt_date": "2026-11-29",
-  "last_checked_pkt": "2026-11-29T08:39:34.881185+05:00",
+  "last_checked_pkt": "2026-11-29T21:09:58.248693+05:00",
   "daraz_gateway": {
     "status": 200,
     "reachable": true,
     "sources_ok": 9,
     "authenticated": false,
-    "live_tabs_verified": 5,
+    "live_tabs_verified": 4,
     "discovered_hubs": [
-      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/fashion",
+      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/brandrushhour",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/beautycluster",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/top-brands",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/bankpartners",
@@ -23,7 +23,6 @@
     "Choice Upsized Voucher",
     "Daily",
     "Daily Drop",
-    "Fashion",
     "KHI & LHR"
   ],
   "notified_fingerprints": [
