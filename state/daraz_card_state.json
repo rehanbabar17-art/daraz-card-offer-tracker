@@ -1,21 +1,19 @@
 {
   "mode": "live-only",
   "authenticated_mobile_session": false,
-  "last_notified_pkt_date": "2026-11-29",
-  "last_checked_pkt": "2026-11-29T21:09:58.248693+05:00",
+  "last_notified_pkt_date": "2026-11-30",
+  "last_checked_pkt": "2026-11-30T06:14:37.512341+05:00",
   "daraz_gateway": {
     "status": 200,
     "reachable": true,
-    "sources_ok": 9,
+    "sources_ok": 7,
     "authenticated": false,
     "live_tabs_verified": 4,
     "discovered_hubs": [
-      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/brandrushhour",
-      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/beautycluster",
+      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/electronics",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/top-brands",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/bankpartners",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/toppartnerdeals",
-      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/groceries",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/blessedfriday2026"
     ]
   },
@@ -58,7 +56,7 @@
       "validDays": [
         "Everyday"
       ],
-      "validityWindow": "Verified November 28, 2026",
+      "validityWindow": "Verified November 29, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/"
     },
@@ -75,7 +73,7 @@
       "validDays": [
         "Everyday"
       ],
-      "validityWindow": "Verified November 28, 2026",
+      "validityWindow": "Verified November 29, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/"
     },
@@ -92,7 +90,7 @@
       "validDays": [
         "Everyday"
       ],
-      "validityWindow": "Verified November 28, 2026",
+      "validityWindow": "Verified November 29, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/"
     },
@@ -128,7 +126,7 @@
       "validDays": [
         "Everyday"
       ],
-      "validityWindow": "Verified November 28, 2026",
+      "validityWindow": "Verified November 29, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/"
     },
@@ -147,7 +145,7 @@
         "Tuesday",
         "Sunday"
       ],
-      "validityWindow": "Verified November 28, 2026",
+      "validityWindow": "Verified November 29, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/"
     },
@@ -166,7 +164,7 @@
         "Tuesday",
         "Sunday"
       ],
-      "validityWindow": "Verified November 28, 2026",
+      "validityWindow": "Verified November 29, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/"
     },
@@ -185,7 +183,7 @@
         "Tuesday",
         "Sunday"
       ],
-      "validityWindow": "Verified November 28, 2026",
+      "validityWindow": "Verified November 29, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/"
     },
@@ -219,7 +217,7 @@
       "validDays": [
         "Wednesday"
       ],
-      "validityWindow": "Verified November 28, 2026",
+      "validityWindow": "Verified November 29, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/"
     },
@@ -236,7 +234,7 @@
       "validDays": [
         "Wednesday"
       ],
-      "validityWindow": "Verified November 28, 2026",
+      "validityWindow": "Verified November 29, 2026",
       "status": "Verified Bank Partner Offer",
       "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/"
     },
@@ -319,7 +317,7 @@
       "minSpendPkr": 0,
       "maxCapPkr": 0,
       "maxCapText": "Live Today on Daraz Homepage (Payment Partner rBlesses Friday)",
-      "validityWindow": "Active Today (29/11/2026)",
+      "validityWindow": "Active Today (30/11/2026)",
       "status": "Live on Daraz Homepage",
       "sourceUrl": "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/bankpartners"
     }
