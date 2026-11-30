@@ -2,16 +2,17 @@
   "mode": "live-only",
   "authenticated_mobile_session": false,
   "last_notified_pkt_date": "2026-11-30",
-  "last_checked_pkt": "2026-11-30T06:14:37.512341+05:00",
+  "last_checked_pkt": "2026-11-30T18:21:52.676768+05:00",
   "daraz_gateway": {
     "status": 200,
     "reachable": true,
-    "sources_ok": 7,
+    "sources_ok": 8,
     "authenticated": false,
     "live_tabs_verified": 4,
     "discovered_hubs": [
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/electronics",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/top-brands",
+      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/homeandliving",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/bankpartners",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/toppartnerdeals",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/blessedfriday2026"
@@ -302,9 +303,9 @@
       "discountDisplay": "6% OFF (Cap Rs. 80)",
       "minSpendPkr": 699,
       "maxCapPkr": 80,
-      "maxCapText": "Cap Rs. 80 · Collectible Now",
+      "maxCapText": "Cap Rs. 80 · Ran Out (Restocks 00:00 PKT)",
       "validityWindow": "26/11/2026 - 03/12/2026",
-      "status": "Collectible Now",
+      "status": "Ran Out (Restocks 00:00 PKT)",
       "sourceUrl": "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/channel/pk/voucher/center"
     },
     {
