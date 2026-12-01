@@ -1,27 +1,29 @@
 {
   "mode": "live-only",
   "authenticated_mobile_session": false,
-  "last_notified_pkt_date": "2026-11-30",
-  "last_checked_pkt": "2026-11-30T18:21:52.676768+05:00",
+  "last_notified_pkt_date": "2026-12-01",
+  "last_checked_pkt": "2026-12-01T10:41:22.389292+05:00",
   "daraz_gateway": {
     "status": 200,
     "reachable": true,
-    "sources_ok": 8,
+    "sources_ok": 10,
     "authenticated": false,
     "live_tabs_verified": 4,
     "discovered_hubs": [
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/electronics",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/top-brands",
-      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/homeandliving",
+      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/fashion",
+      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/beautycluster",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/bankpartners",
       "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/toppartnerdeals",
-      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/blessedfriday2026"
+      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/homeandliving",
+      "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/groceries"
     ]
   },
   "live_upr_tabs": [
-    "Choice Upsized Voucher",
     "Daily",
     "Daily Drop",
+    "Fashion",
     "KHI & LHR"
   ],
   "notified_fingerprints": [
@@ -39,10 +41,9 @@
     "Bank Vouchers|MCB Islamic|12% OFF (Cap Rs. 1,100)|0|1100",
     "Bank Vouchers|MCB Islamic|15% OFF (Cap Rs. 1,200)|0|1200",
     "Bank Vouchers|MCB Islamic|20% OFF (Cap Rs. 1,500)|0|1500",
-    "Bank Vouchers|Standard Chartered|10% OFF (Cap Rs. 1,000)|0|1000",
-    "Choice Voucher|CHOICE Voucher|6% OFF (Cap Rs. 80)|699|80"
+    "Bank Vouchers|Standard Chartered|10% OFF (Cap Rs. 1,000)|0|1000"
   ],
-  "active_vouchers_count": 16,
+  "active_vouchers_count": 15,
   "vouchers": [
     {
       "id": "kc-hblbank-20pct-everyday",
@@ -295,20 +296,6 @@
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937"
     },
     {
-      "id": "vc-choicevoucher-6-min699",
-      "section": "Choice Voucher",
-      "issuer": "CHOICE Voucher",
-      "title": "CHOICE Voucher 6% OFF (Cap Rs. 80)",
-      "discountPercent": 6,
-      "discountDisplay": "6% OFF (Cap Rs. 80)",
-      "minSpendPkr": 699,
-      "maxCapPkr": 80,
-      "maxCapText": "Cap Rs. 80 · Ran Out (Restocks 00:00 PKT)",
-      "validityWindow": "26/11/2026 - 03/12/2026",
-      "status": "Ran Out (Restocks 00:00 PKT)",
-      "sourceUrl": "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/channel/pk/voucher/center"
-    },
-    {
       "id": "hp-darazcampaignbankpartners-0pct",
       "section": "Bank Vouchers",
       "issuer": "Daraz Campaign Bank Partners",
@@ -318,7 +305,7 @@
       "minSpendPkr": 0,
       "maxCapPkr": 0,
       "maxCapText": "Live Today on Daraz Homepage (Payment Partner rBlesses Friday)",
-      "validityWindow": "Active Today (30/11/2026)",
+      "validityWindow": "Active Today (01/12/2026)",
       "status": "Live on Daraz Homepage",
       "sourceUrl": "https://pages.daraz.pk/wow/gcp/route/daraz/pk/upr/router?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1&wh_pid=/lazada/megascenario/pk/blessed-friday-pk-2026/bankpartners"
     }
