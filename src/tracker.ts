@@ -128,22 +128,69 @@ function normalizeDaysKey(days: string[]): string {
   return norm.join(',') || 'everyday';
 }
 
-async function fetchHtml(url: string): Promise<{ status: number; html: string }> {
+function toDiscoRelayUrl(rawUrl: string): string {
+  const parsed = new URL(rawUrl);
+  const sep = parsed.search ? '&' : '?';
+  return `https://www-disco-pk.translate.goog${parsed.pathname}${parsed.search}${sep}_x_tr_sl=es&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp`;
+}
+
+function isValidDiscoPayload(html: string, kind: 'search' | 'detail'): boolean {
+  if (!html || html.length < 1500) return false;
+  if (/just a moment|cf-browser-verification|attention required! \| cloudflare/i.test(html)) {
+    return false;
+  }
+  return kind === 'search'
+    ? /\/discount\/[a-zA-Z0-9_-]+/i.test(html)
+    : html.includes('offer-block-details') || html.includes('application/ld+json');
+}
+
+async function fetchHtmlRaw(url: string): Promise<{ status: number; html: string }> {
   const res = await fetch(url, {
     headers: {
       'User-Agent': BROWSER_UA,
-      Accept: 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
-      'Accept-Language': 'en-PK,en;q=0.9',
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.9',
+      Referer: 'https://www.disco.pk/',
+      'Upgrade-Insecure-Requests': '1',
     },
   });
   const html = await res.text();
   return { status: res.status, html };
 }
 
+async function fetchDiscoHtml(
+  url: string,
+  kind: 'search' | 'detail'
+): Promise<{ status: number; html: string; via: string }> {
+  let lastStatus = 0;
+  try {
+    const direct = await fetchHtmlRaw(url);
+    lastStatus = direct.status;
+    if (direct.status >= 200 && direct.status < 400 && isValidDiscoPayload(direct.html, kind)) {
+      return { ...direct, via: 'direct' };
+    }
+  } catch {
+    // fall through to relay
+  }
+
+  try {
+    const relayUrl = toDiscoRelayUrl(url);
+    const relayed = await fetchHtmlRaw(relayUrl);
+    lastStatus = relayed.status || lastStatus;
+    if (relayed.status >= 200 && relayed.status < 400 && isValidDiscoPayload(relayed.html, kind)) {
+      return { ...relayed, via: 'relay' };
+    }
+  } catch {
+    // fall through
+  }
+
+  return { status: lastStatus, html: '', via: 'failed' };
+}
+
 export function extractDiscoDetailUrlsFromSearch(searchHtml: string): string[] {
   const urls: string[] = [];
   const seen = new Set<string>();
-  for (const m of searchHtml.matchAll(/href="(\/discount\/[a-zA-Z0-9_-]+)"/gi)) {
+  for (const m of searchHtml.matchAll(/(\/discount\/[a-zA-Z0-9_-]+)/gi)) {
     const fullUrl = `${DISCO_ORIGIN}${m[1]}`;
     if (!seen.has(fullUrl)) {
       seen.add(fullUrl);
@@ -266,24 +313,24 @@ export async function runTracker(): Promise<void> {
   fs.mkdirSync(stateDir, { recursive: true });
   const stateFilePath = path.join(stateDir, 'state.json');
 
-  const { status: searchStatus, html: searchHtml } = await fetchHtml(DISCO_SEARCH_URL);
-  if (searchStatus < 200 || searchStatus >= 400 || searchHtml.length < 2000) {
+  const { status: searchStatus, html: searchHtml, via: searchVia } = await fetchDiscoHtml(DISCO_SEARCH_URL, 'search');
+  if (!searchHtml) {
     console.error(`CRITICAL: Failed to fetch ${DISCO_SEARCH_URL} (HTTP ${searchStatus}). Preserving prior state.`);
     process.exitCode = 1;
     return;
   }
 
   const detailUrls = extractDiscoDetailUrlsFromSearch(searchHtml);
-  console.log(`[DISCO SEARCH] Found ${detailUrls.length} Daraz discount page(s) on ${DISCO_SEARCH_URL}`);
+  console.log(`[DISCO SEARCH] Found ${detailUrls.length} Daraz discount page(s) via ${searchVia} on ${DISCO_SEARCH_URL}`);
 
   const allExtractedOffers: CardOffer[] = [];
   for (const detailUrl of detailUrls) {
     try {
-      const { status, html } = await fetchHtml(detailUrl);
-      if (status >= 200 && status < 400) {
+      const { status, html, via } = await fetchDiscoHtml(detailUrl, 'detail');
+      if (html) {
         const pageOffers = parseDiscoDetailPage(html, detailUrl, pktDateStr, scrapedAt);
         allExtractedOffers.push(...pageOffers);
-        console.log(`  [200] ${pageOffers.length} offer tier(s) | ${detailUrl}`);
+        console.log(`  [${status}] ${pageOffers.length} offer tier(s) (${via}) | ${detailUrl}`);
       } else {
         console.warn(`  [${status}] Failed detail page | ${detailUrl}`);
       }
@@ -294,6 +341,11 @@ export async function runTracker(): Promise<void> {
   }
 
   const finalOffers = deduplicateOffers(allExtractedOffers);
+  if (detailUrls.length > 0 && finalOffers.length === 0) {
+    console.error('CRITICAL: Found Disco.pk links but extracted 0 valid offers (possible block). Preserving prior state.');
+    process.exitCode = 1;
+    return;
+  }
   console.log(`\n=== SCRAPE COMPLETE: ${finalOffers.length} OFFER TIER(S) FROM DISCO.PK ===`);
 
   const categories = Array.from(new Set(finalOffers.map((o) => o.category || 'Daraz Card Discounts')));

@@ -14,6 +14,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 PKT = timezone(timedelta(hours=5))
@@ -69,17 +70,58 @@ def save_json(path, data):
     p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def fetch_html(url, timeout=20):
+def to_disco_relay_url(raw_url):
+    parsed = urlparse(raw_url)
+    sep = "&" if parsed.query else "?"
+    query = f"?{parsed.query}" if parsed.query else ""
+    return f"https://www-disco-pk.translate.goog{parsed.path}{query}{sep}_x_tr_sl=es&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp"
+
+
+def is_valid_disco_payload(html, kind):
+    if not html or len(html) < 1500:
+        return False
+    if re.search(r"just a moment|cf-browser-verification|attention required! \| cloudflare", html, re.I):
+        return False
+    if kind == "search":
+        return bool(re.search(r"/discount/[a-zA-Z0-9_-]+", html, re.I))
+    return ("offer-block-details" in html) or ("application/ld+json" in html)
+
+
+def fetch_html_raw(url, timeout=20):
     req = Request(
         url,
         headers={
             "User-Agent": BROWSER_UA,
-            "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-PK,en;q=0.9",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Referer": "https://www.disco.pk/",
+            "Upgrade-Insecure-Requests": "1",
         },
     )
     with urlopen(req, timeout=timeout) as resp:
         return resp.status, resp.read().decode("utf-8", errors="ignore")
+
+
+def fetch_disco_html(url, kind, timeout=20):
+    last_status = 0
+    try:
+        st, html = fetch_html_raw(url, timeout=timeout)
+        last_status = st
+        if 200 <= st < 400 and is_valid_disco_payload(html, kind):
+            return st, html, "direct"
+    except Exception:
+        pass
+
+    try:
+        relay_url = to_disco_relay_url(url)
+        st, html = fetch_html_raw(relay_url, timeout=timeout)
+        last_status = st or last_status
+        if 200 <= st < 400 and is_valid_disco_payload(html, kind):
+            return st, html, "relay"
+    except Exception:
+        pass
+
+    return last_status, "", "failed" 
 
 
 def strip_html(raw):
@@ -122,7 +164,7 @@ def days_key(days):
 def extract_detail_urls_from_search(search_html):
     urls = []
     seen = set()
-    for m in re.finditer(r'href="(/discount/[a-zA-Z0-9_-]+)"', search_html, re.I):
+    for m in re.finditer(r"(/discount/[a-zA-Z0-9_-]+)", search_html, re.I):
         full = f"{DISCO_ORIGIN}{m.group(1)}"
         if full not in seen:
             seen.add(full)
@@ -288,29 +330,28 @@ def main():
 
     old_state = load_json(args.state)
 
-    try:
-        st, search_html = fetch_html(DISCO_SEARCH_URL)
-    except Exception as exc:
-        print(f"[CRITICAL] Failed to fetch {DISCO_SEARCH_URL}: {exc}. Keeping prior state untouched.")
-        return
-
-    if not (200 <= st < 400 and len(search_html) > 2000):
-        print(f"[CRITICAL] Unexpected HTTP {st} from {DISCO_SEARCH_URL}. Keeping prior state untouched.")
-        return
+    st, search_html, search_via = fetch_disco_html(DISCO_SEARCH_URL, "search")
+    if not search_html:
+        raise SystemExit(f"[CRITICAL] Failed to fetch {DISCO_SEARCH_URL} (HTTP {st}). Keeping prior state untouched.")
 
     detail_urls = extract_detail_urls_from_search(search_html)
-    print(f"[{now_pkt.isoformat()}] Disco.pk Search OK: {len(detail_urls)} Daraz discount page(s) found on {DISCO_SEARCH_URL}")
+    print(f"[{now_pkt.isoformat()}] Disco.pk Search OK ({search_via}): {len(detail_urls)} Daraz discount page(s) found on {DISCO_SEARCH_URL}")
 
     raw_offers = []
     for detail_url in detail_urls:
         try:
-            d_st, d_html = fetch_html(detail_url)
-            if 200 <= d_st < 400:
+            d_st, d_html, via = fetch_disco_html(detail_url, "detail")
+            if d_html:
                 page_offers = parse_disco_detail_page(d_html, detail_url, now_pkt)
                 raw_offers.extend(page_offers)
-                print(f"  [200] {len(page_offers)} offer tier(s) | {detail_url}")
+                print(f"  [{d_st}] {len(page_offers)} offer tier(s) ({via}) | {detail_url}")
+            else:
+                print(f"  [{d_st}] Failed detail page | {detail_url}")
         except Exception as exc:
             print(f"  [ERR] {detail_url}: {exc}")
+
+    if detail_urls and not raw_offers:
+        raise SystemExit("[CRITICAL] Found Disco.pk links but extracted 0 valid offers. Keeping prior state untouched.")
 
     seen_ids = set()
     live_offers = []

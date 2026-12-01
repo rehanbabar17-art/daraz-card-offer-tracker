@@ -28,24 +28,11 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
-      - name: Install Playwright Chromium
-        run: npm install --no-save --legacy-peer-deps playwright && npx playwright install chromium
-
-      - name: Run Daraz Live Playwright Tracker
+      - name: Run Disco.pk Daraz Discount Tracker
         run: npx tsx src/tracker.ts
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_SERVER: ${{ vars.NTFY_SERVER || 'https://ntfy.sh' }}
-          DARAZ_COOKIE: ${{ secrets.DARAZ_COOKIE }}
-
-      - name: Upload Page Screenshots Artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: daraz-page-screenshots
-          path: artifacts/
-          retention-days: 7
-          if-no-files-found: ignore
 
       - name: Commit and Push state.json
         if: success()
