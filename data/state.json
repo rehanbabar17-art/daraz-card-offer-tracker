@@ -7,6 +7,46 @@
   ],
   "offers": [
     {
+      "id": "disco-alliedbank-30pct-friday,thursday",
+      "category": "Daraz Card Discounts",
+      "title": "30% off on Every Thursday & Friday (Weekly Campaign) — Visa Infinite Debit Card, Visa Premium Debit Card",
+      "bankName": "Allied Bank",
+      "discountDisplay": "30% OFF",
+      "discountPercent": 30,
+      "minSpendPkr": 1000,
+      "maxCapPkr": 0,
+      "validDays": [
+        "Thursday",
+        "Friday"
+      ],
+      "validityDates": "Valid until 28/02/2027",
+      "eligibleCards": [
+        "Visa Infinite Debit Card",
+        "Visa Premium Debit Card"
+      ],
+      "terms": [
+        "The discount offers are for ABL cardholders for the promotion of ABL respective Cards.",
+        "30% Discount is capped to PKR 3,000 per transaction.",
+        "Minimum order value PKR 1,000.",
+        "A maximum of 4 transaction will be allowed on a Monthly basis.",
+        "Campaign starts from Dec till 28th Feb-27.",
+        "The product exchange policy will be applicable as per Daraz standard procedures.",
+        "Introduction of Fair Usage Terms & Conditions (T&C) for Premium & Infinite Debit Card Discounts;",
+        "a. To ensure fair and equitable utilization of discount offers, Allied Bank has introduced Fair Usage Terms & Conditions for Premium and Infinite Debit Card discounts. These terms and conditions have been duly aligned to promote responsible and transparent usage of discount privileges.",
+        "b. To prevent misuse of card/discounts and its commercial use by the cardholder, the Bank reserves the right to monitor card transactions for excessive or disproportionate usage of discount or promotional offers and can impose any threshold per month consequent to this monitoring. The Bank may, at its sole discretion and without prior notice, restrict, suspend, or cancel the Card and/or withdraw the applicable benefits/discounts. The Bank’s determination of excessive/commercial usage or misuse shall be final and binding, and the Cardholder shall have no right to claim or any recourse in this regard.",
+        "c. To ensure fair usage of the discount, only one transaction per card per day is allowed at a single alliance partner. Additionally, a maximum of 3 transactions per card per alliances partner are eligible for the discount in a month. If more than 3 transactions are made, the bank reserves the right to charge or recover the full amount of discount from the card holder for any additional transactions.",
+        "Allied Bank Cardholders may be entitled to the discount offers in respect of payments made at the selected Merchants and Alliance Partners through their Allied (Visa, UPI-PayPak) Cards including Credit & Debit cards. The discount offers are not applicable in respect of cash transactions.",
+        "Allied Bank is entitled at any time without any liability to the cardholder in any manner whatsoever to terminate or withdraw or change the criteria and conditions for any or all the discounts and/or promotional offers.",
+        "The discounts are not valid in conjunction with other special promotions and/or discount programs defined by Allied Bank, Merchants and Alliance Partners.",
+        "Allied Bank specific card discounts and/or promotional offers are discretionary and the cardholders are not entitled to claim the same as a matter of their right.",
+        "The Merchants / Alliance Partners reserve the right to refuse or cancel discount for any unforeseen reason or circumstances including but not limited to misuse of discount / multiple transaction on a single card at any given time.",
+        "For any further information, please call Helpline at: 042-111-225-225."
+      ],
+      "status": "Active on Disco.pk",
+      "sourceUrl": "https://www.disco.pk/discount/allied-daraz-17916172",
+      "scrapedAt": "2026-12-10T13:00:47.079Z"
+    },
+    {
       "id": "disco-mcb-15pct-friday,saturday,sunday",
       "category": "Daraz Card Discounts",
       "title": "15% off on Every Friday, Saturday & Sunday — Visa Signature Debit Card",
@@ -35,7 +75,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-12-10T11:00:46.149Z"
+      "scrapedAt": "2026-12-10T13:00:47.079Z"
     },
     {
       "id": "disco-askaribank-10pct-saturday",
@@ -78,7 +118,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/askari-daraz-13983604",
-      "scrapedAt": "2026-12-10T11:00:46.149Z"
+      "scrapedAt": "2026-12-10T13:00:47.079Z"
     },
     {
       "id": "disco-hbl-10pct-wednesday",
@@ -127,7 +167,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/hbl-daraz-6711732",
-      "scrapedAt": "2026-12-10T11:00:46.149Z"
+      "scrapedAt": "2026-12-10T13:00:47.079Z"
     },
     {
       "id": "disco-mcb-10pct-friday,saturday,sunday",
@@ -159,7 +199,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-12-10T11:00:46.149Z"
+      "scrapedAt": "2026-12-10T13:00:47.079Z"
     },
     {
       "id": "disco-standardchartered-10pct-sunday",
@@ -183,7 +223,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/scb-daraz-super-sunday-58402",
-      "scrapedAt": "2026-12-10T11:00:46.149Z"
+      "scrapedAt": "2026-12-10T13:00:47.079Z"
     },
     {
       "id": "disco-mcb-8pct-friday,saturday,sunday",
@@ -218,8 +258,8 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-12-10T11:00:46.149Z"
+      "scrapedAt": "2026-12-10T13:00:47.079Z"
     }
   ],
-  "scrapedAt": "2026-12-10T11:00:46.149Z"
+  "scrapedAt": "2026-12-10T13:00:47.079Z"
 }
