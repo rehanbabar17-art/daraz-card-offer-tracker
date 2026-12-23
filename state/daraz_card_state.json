@@ -1,12 +1,15 @@
 {
-  "last_checked_pkt": "2026-12-23T01:46:33.341897+05:00",
+  "last_checked_pkt": "2026-12-23T08:15:06.650844+05:00",
   "last_notified_pkt_date": "2026-12-23",
   "source": "https://www.disco.pk/search?q=daraz",
-  "live_offers_count": 4,
+  "live_offers_count": 7,
   "notified_fingerprints": [
     "disco-alliedbank-30pct-friday,thursday_1000_0",
     "disco-askaribank-10pct-saturday_0_1000",
     "disco-hbl-10pct-wednesday_0_500",
+    "disco-mcb-10pct-friday,saturday,sunday_3000_1000",
+    "disco-mcb-15pct-friday,saturday,sunday_3000_1500",
+    "disco-mcb-8pct-friday,saturday,sunday_3000_800",
     "disco-standardchartered-10pct-sunday_0_1000"
   ],
   "live_offers": [
@@ -49,6 +52,37 @@
       "validityWindow": "Valid until 28/02/2027",
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/allied-daraz-17916172"
+    },
+    {
+      "id": "disco-mcb-15pct-friday,saturday,sunday",
+      "section": "Daraz Card Discounts",
+      "issuer": "MCB",
+      "title": "15% off on Every Friday, Saturday & Sunday — Visa Signature Debit Card",
+      "discountPercent": 15,
+      "discountDisplay": "15% OFF (Cap PKR 1,500)",
+      "minSpendPkr": 3000,
+      "maxCapPkr": 1500,
+      "maxCapText": "Cap PKR 1,500 · Friday, Saturday, Sunday (Visa Signature Debit Card)",
+      "validDays": [
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "eligibleCards": [
+        "Visa Signature Debit Card"
+      ],
+      "terms": [
+        "Minimum order value of PKR 3,000/- and Above.",
+        "Only one Transaction per card is allowed every weekend.",
+        "MCB Card Holders must collect MCB 15% discount vouchers from Daraz for redemption prior to checkout and Payment.",
+        "Discount Capping PKR 1,500/-",
+        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
+        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
+        "Terms & Conditions apply."
+      ],
+      "validityWindow": "Valid until 31/12/2026",
+      "status": "Active on Disco.pk",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937"
     },
     {
       "id": "disco-askaribank-10pct-saturday",
@@ -143,6 +177,38 @@
       "sourceUrl": "https://www.disco.pk/discount/hbl-daraz-6711732"
     },
     {
+      "id": "disco-mcb-10pct-friday,saturday,sunday",
+      "section": "Daraz Card Discounts",
+      "issuer": "MCB",
+      "title": "10% off on Every Friday, Saturday & Sunday — Visa Platinum Credit Card, Visa Platinum Debit Card",
+      "discountPercent": 10,
+      "discountDisplay": "10% OFF (Cap PKR 1,000)",
+      "minSpendPkr": 3000,
+      "maxCapPkr": 1000,
+      "maxCapText": "Cap PKR 1,000 · Friday, Saturday, Sunday (Visa Platinum Credit Card, Visa Platinum Debit Card)",
+      "validDays": [
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "eligibleCards": [
+        "Visa Platinum Credit Card",
+        "Visa Platinum Debit Card"
+      ],
+      "terms": [
+        "Minimum order value of PKR 3,000/- and Above.",
+        "Only one Transaction per card is allowed every weekend.",
+        "MCB Card Holders must collect MCB 10% discount vouchers from Daraz for redemption prior to checkout and Payment.",
+        "Discount Capping PKR 1,000/-",
+        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
+        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
+        "Terms & Conditions apply."
+      ],
+      "validityWindow": "Valid until 31/12/2026",
+      "status": "Active on Disco.pk",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937"
+    },
+    {
       "id": "disco-standardchartered-10pct-sunday",
       "section": "Daraz Super Sunday",
       "issuer": "Standard Chartered",
@@ -165,6 +231,41 @@
       "validityWindow": "Valid until 31/12/2026",
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/scb-daraz-super-sunday-58402"
+    },
+    {
+      "id": "disco-mcb-8pct-friday,saturday,sunday",
+      "section": "Daraz Card Discounts",
+      "issuer": "MCB",
+      "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, Visa Gold Debit Card, Visa Classic Credit Card +2 more",
+      "discountPercent": 8,
+      "discountDisplay": "8% OFF (Cap PKR 800)",
+      "minSpendPkr": 3000,
+      "maxCapPkr": 800,
+      "maxCapText": "Cap PKR 800 · Friday, Saturday, Sunday (Nayab Visa Debit Card, Visa Gold Debit Card, Visa Classic Credit Card +2 more)",
+      "validDays": [
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "eligibleCards": [
+        "Nayab Visa Debit Card",
+        "Visa Gold Debit Card",
+        "Visa Classic Credit Card",
+        "Visa Silver Debit Card",
+        "PayPak Gold Debit Card"
+      ],
+      "terms": [
+        "Minimum order value of PKR 3,000/- and Above.",
+        "Only one Transaction per card is allowed every weekend.",
+        "MCB Card Holders must collect MCB 8% discount vouchers from Daraz for redemption prior to checkout and Payment.",
+        "Discount Capping PKR 800/-",
+        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
+        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
+        "Terms & Conditions apply."
+      ],
+      "validityWindow": "Valid until 31/12/2026",
+      "status": "Active on Disco.pk",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937"
     }
   ]
 }
