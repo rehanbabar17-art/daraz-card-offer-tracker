@@ -2,8 +2,7 @@
   "lastDigestDatePKT": "2026-12-30",
   "source": "https://www.disco.pk/search?q=daraz",
   "categories": [
-    "Daraz Card Discounts",
-    "Daraz Super Sunday"
+    "Daraz Card Discounts"
   ],
   "offers": [
     {
@@ -44,7 +43,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/allied-daraz-17916172",
-      "scrapedAt": "2026-12-29T20:41:30.276Z"
+      "scrapedAt": "2026-12-29T21:00:51.806Z"
     },
     {
       "id": "disco-mcb-15pct-friday,saturday,sunday",
@@ -75,7 +74,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-12-29T20:41:30.276Z"
+      "scrapedAt": "2026-12-29T21:00:51.806Z"
     },
     {
       "id": "disco-askaribank-10pct-saturday",
@@ -118,7 +117,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/askari-daraz-13983604",
-      "scrapedAt": "2026-12-29T20:41:30.276Z"
+      "scrapedAt": "2026-12-29T21:00:51.806Z"
     },
     {
       "id": "disco-hbl-10pct-wednesday",
@@ -167,7 +166,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/hbl-daraz-6711732",
-      "scrapedAt": "2026-12-29T20:41:30.276Z"
+      "scrapedAt": "2026-12-29T21:00:51.806Z"
     },
     {
       "id": "disco-mcb-10pct-friday,saturday,sunday",
@@ -199,31 +198,7 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-12-29T20:41:30.276Z"
-    },
-    {
-      "id": "disco-standardchartered-10pct-sunday",
-      "category": "Daraz Super Sunday",
-      "title": "Pakistan - 10% Discount at Daraz Super Sunday — All Card Types",
-      "bankName": "Standard Chartered",
-      "discountDisplay": "10% OFF (Cap PKR 1,000)",
-      "discountPercent": 10,
-      "minSpendPkr": 0,
-      "maxCapPkr": 1000,
-      "validDays": [
-        "Sunday"
-      ],
-      "validityDates": "Valid until 31/12/2026",
-      "eligibleCards": [
-        "All Card Types"
-      ],
-      "terms": [
-        "Enjoy 10% Discount on every Sunday by using Standard Chartered Credit Cards",
-        "Maximum discount available PKR 1,000 per transaction."
-      ],
-      "status": "Active on Disco.pk",
-      "sourceUrl": "https://www.disco.pk/discount/scb-daraz-super-sunday-58402",
-      "scrapedAt": "2026-12-29T20:41:30.276Z"
+      "scrapedAt": "2026-12-29T21:00:51.806Z"
     },
     {
       "id": "disco-mcb-8pct-friday,saturday,sunday",
@@ -258,8 +233,8 @@
       ],
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-12-29T20:41:30.276Z"
+      "scrapedAt": "2026-12-29T21:00:51.806Z"
     }
   ],
-  "scrapedAt": "2026-12-29T20:41:30.276Z"
+  "scrapedAt": "2026-12-29T21:00:51.806Z"
 }
