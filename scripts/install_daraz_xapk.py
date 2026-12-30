@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import shutil
 import subprocess
 import tempfile
@@ -13,28 +12,18 @@ import time
 import urllib.request
 import zipfile
 from pathlib import Path
-from typing import Any
 
 DOWNLOAD_URL = (
     "https://d.apkpure.com/b/XAPK/com.daraz.android"
     "?versionCode=571&nc=arm64-v8a&sv=21"
 )
-LATEST_XAPK_URL = "https://d.apkpure.com/b/XAPK/com.daraz.android?version=latest"
 EXPECTED_SHA256 = "f6f6d3b23d94151736a308525e08a9c4a4c30d58c64ff1eafb25605288d82736"
 EXPECTED_CERT_SHA1 = "89abd17cc4543c48c7eb2ab0e4d70c04950dd47f"
 EXPECTED_PACKAGE = "com.daraz.android"
-EXPECTED_VERSION = "9.41.0"
-EXPECTED_VERSION_CODE = "571"
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
-
-APK_FILES = [
-    "com.daraz.android.apk",
-    "config.arm64_v8a.apk",
-    "config.mdpi.apk",
-]
 
 
 def open_range(url: str, start: int, end: int, timeout: int = 45):
@@ -107,39 +96,32 @@ def download_via_apkeep(root: Path) -> Path:
         local_bin.chmod(0o755)
         apkeep_bin = str(local_bin)
 
-    for source in ("apk-pure", "huawei-app-gallery"):
-        out_dir = root / f"apkeep-{source}"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        res = subprocess.run(
-            [apkeep_bin, "-a", EXPECTED_PACKAGE, "-d", source, str(out_dir)],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=180,
-        )
-        print(f"apkeep ({source}) rc={res.returncode}: {res.stdout.strip()} {res.stderr.strip()}", flush=True)
-        for ext in ("*.xapk", "*.apks", "*.apk"):
-            matches = sorted(out_dir.glob(ext))
-            if matches:
-                return matches[0]
+    out_dir = root / "apkeep-out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    res = subprocess.run(
+        [
+            apkeep_bin,
+            "-a",
+            EXPECTED_PACKAGE,
+            "-d",
+            "apk-pure",
+            "-o",
+            "acknowledge_dangers=true,arch=x86_64;arm64-v8a",
+            str(out_dir),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=240,
+    )
+    print(f"apkeep rc={res.returncode}: {res.stdout.strip()} {res.stderr.strip()}", flush=True)
+    for ext in ("*.xapk", "*.apks", "*.apk"):
+        matches = sorted(out_dir.glob(ext))
+        if matches:
+            print(f"Downloaded via apkeep: {matches[0].name} ({matches[0].stat().st_size} bytes)", flush=True)
+            return matches[0]
 
-    raise RuntimeError("apkeep failed to download Daraz from apk-pure and huawei-app-gallery")
-
-
-def download_via_aptoide(root: Path) -> Path:
-    api_url = f"https://ws75.aptoide.com/api/7/apps/search?query={EXPECTED_PACKAGE}&limit=5"
-    req = urllib.request.Request(api_url, headers={"User-Agent": USER_AGENT})
-    data = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
-    for item in data.get("datalist", {}).get("list", []):
-        if item.get("package") == EXPECTED_PACKAGE:
-            apk_url = (item.get("file") or {}).get("path")
-            if apk_url:
-                dest = root / "daraz-aptoide.apk"
-                with urllib.request.urlopen(urllib.request.Request(apk_url, headers={"User-Agent": USER_AGENT}), timeout=120) as r:
-                    dest.write_bytes(r.read())
-                print(f"Downloaded fallback Aptoide APK ({item.get('file', {}).get('vername')}): {dest.stat().st_size} bytes", flush=True)
-                return dest
-    raise RuntimeError("Aptoide fallback did not return com.daraz.android")
+    raise RuntimeError("apkeep failed to download com.daraz.android from APKPure")
 
 
 def signer_sha1(apk_path: Path, temp_dir: Path) -> str:
@@ -188,7 +170,7 @@ def extract_apks(archive_path: Path, temp_dir: Path) -> list[Path]:
                 fname = sp.get("file")
                 if not fname or fname not in xapk.namelist():
                     continue
-                if "armeabi" in fname or "x86" in fname and "x86_64" not in fname:
+                if "armeabi" in fname or ("x86" in fname and "x86_64" not in fname):
                     continue
                 out_p = temp_dir / Path(fname).name
                 out_p.write_bytes(xapk.read(fname))
@@ -208,19 +190,14 @@ def extract_apks(archive_path: Path, temp_dir: Path) -> list[Path]:
 def main() -> None:
     with tempfile.TemporaryDirectory(prefix="daraz-apk-") as temporary:
         root = Path(temporary)
-        package_file: Path | None = None
-
         xapk_path = root / "daraz-9.41.0.xapk"
+
         try:
             download_pinned_xapk(xapk_path)
             package_file = xapk_path
         except Exception as exc:
-            print(f"Pinned APKPure download unavailable ({exc}); trying apkeep...", flush=True)
-            try:
-                package_file = download_via_apkeep(root)
-            except Exception as exc2:
-                print(f"apkeep unavailable ({exc2}); trying Aptoide fallback...", flush=True)
-                package_file = download_via_aptoide(root)
+            print(f"Pinned APKPure URL unavailable ({exc}); fetching latest via apkeep...", flush=True)
+            package_file = download_via_apkeep(root)
 
         extracted = extract_apks(package_file, root)
         for apk_path in extracted:

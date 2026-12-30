@@ -258,12 +258,26 @@ def scroll_down(driver: webdriver.Remote, percent: float = 0.65) -> None:
     )
 
 
+def resolve_open_with_chooser(driver: webdriver.Remote) -> bool:
+    nodes = page_text_nodes(driver)
+    joined = " | ".join(nodes).lower()
+    if "open with" in joined and "daraz" in joined:
+        print(f"  [chooser] resolving Open with -> Daraz ({nodes[:6]})", flush=True)
+        tap_matching_text(driver, [r"^Daraz$"])
+        time.sleep(1.5)
+        tap_matching_text(driver, [r"^Always$", r"^Just once$"])
+        time.sleep(5)
+        return True
+    return False
+
+
 def scan_voucher_center(driver: webdriver.Remote) -> dict[str, Any]:
     opened_via = "native-home"
     all_nodes: list[str] = []
 
     # 1) Try native UI navigation from Daraz home screen first
     ensure_daraz_foreground(driver)
+    resolve_open_with_chooser(driver)
     home_nodes = page_text_nodes(driver)
     print(f"  [home] visible={home_nodes[:20]}", flush=True)
 
@@ -271,6 +285,7 @@ def scan_voucher_center(driver: webdriver.Remote) -> dict[str, Any]:
     if tapped:
         opened_via = f"home-tap:{tapped}"
         time.sleep(8)
+        resolve_open_with_chooser(driver)
         home_nodes = page_text_nodes(driver)
 
     # 2) If native tap didn't expose vouchers, try deep links cleanly
@@ -286,6 +301,7 @@ def scan_voucher_center(driver: webdriver.Remote) -> dict[str, Any]:
                     timeout=15,
                 )
                 time.sleep(8)
+                resolve_open_with_chooser(driver)
                 tap_matching_text(driver, [r"^Allow$", r"^Skip$", r"^Not now$", r"^Close$"])
                 probe = page_text_nodes(driver)
                 probe_low = " ".join(probe).lower()
