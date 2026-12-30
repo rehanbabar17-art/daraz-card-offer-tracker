@@ -1,5 +1,5 @@
 {
-  "lastDigestDatePKT": "2026-12-20",
+  "lastDigestDatePKT": "2026-12-30",
   "source": "Multi-Source (Disco.pk + KonsaCard)",
   "sources": [
     "https://www.disco.pk/search?q=daraz",
@@ -13,9 +13,9 @@
       "name": "Disco.pk",
       "url": "https://www.disco.pk/merchant/daraz",
       "status": "ok",
-      "via": "direct",
-      "offersFound": 8,
-      "note": "11/11 pages scanned"
+      "via": "relay",
+      "offersFound": 7,
+      "note": "5/5 pages scanned"
     },
     {
       "name": "KonsaCard",
@@ -75,7 +75,7 @@
       "verifiedSources": [
         "Disco.pk"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "kc-hbl-20pct-everyday-weekly",
@@ -107,7 +107,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "kc-hblislamic-20pct-everyday-weekly",
@@ -139,7 +139,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "kc-mcbislamic-20pct-everyday-newuser",
@@ -171,73 +171,43 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
-      "id": "disco-mcb-15pct-everyday-1212",
-      "category": "Daraz Mega Campaigns",
-      "title": "15% off (12.12 Daraz Campaign) — Visa Signature Debit Card",
+      "id": "disco-mcb-15pct-friday,saturday,sunday-weekly",
+      "category": "Daraz Card Discounts",
+      "title": "15% off on Every Friday, Saturday & Sunday — Visa Signature Debit Card",
       "bankName": "MCB",
       "discountDisplay": "15% OFF (Cap PKR 1,500)",
       "discountPercent": 15,
       "minSpendPkr": 3000,
       "maxCapPkr": 1500,
       "validDays": [
-        "Everyday"
-      ],
-      "validityDates": "Valid until 22/12/2026",
-      "eligibleCards": [
-        "Visa Signature Debit Card"
-      ],
-      "terms": [
-        "Campaign tenure: 11thDecember (8:00 PM) to 22nd December -2026 - 12 Days",
-        "Discount: 15% capped at PKR 1,500 whichever is the lowest for MCB Visa Signature Debit Card Only",
-        "Min Order Value: (MOV) 3,000/-",
-        "Total 5 transactions during campaign",
-        "Customers must collect respective MCB15% discount vouchers from Daraz prior to checkout and payment",
-        "MCB discount will be on top of other Daraz discounts during the Campaign period.",
-        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
-        "Terms & Conditions apply."
-      ],
-      "status": "Active",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-17926483",
-      "sourceName": "Disco.pk",
-      "verifiedSources": [
-        "Disco.pk"
-      ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
-    },
-    {
-      "id": "kc-mcb-15pct-friday,saturday,sunday-weekly",
-      "category": "Daraz Card Discounts",
-      "title": "15% off on Every Friday, Saturday & Sunday — Visa Signature Debit Card",
-      "bankName": "MCB",
-      "discountDisplay": "15% OFF (Cap PKR 1,500)",
-      "discountPercent": 15,
-      "minSpendPkr": 0,
-      "maxCapPkr": 1500,
-      "validDays": [
         "Friday",
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Updated 08/12/2026",
+      "validityDates": "Valid until 31/12/2026",
       "eligibleCards": [
         "Visa Signature Debit Card"
       ],
       "terms": [
-        "Eligible card types: Debit.",
-        "Maximum discount cap: PKR 1,500.",
-        "Active on: Friday, Saturday, Sunday.",
-        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+        "Minimum order value of PKR 3,000/- and Above.",
+        "Only one Transaction per card is allowed every weekend.",
+        "MCB Card Holders must collect MCB 15% discount vouchers from Daraz for redemption prior to checkout and Payment.",
+        "Discount Capping PKR 1,500/-",
+        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
+        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
+        "Terms & Conditions apply."
       ],
       "status": "Active",
-      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "sourceName": "KonsaCard",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
+      "sourceName": "Disco.pk + KonsaCard",
       "verifiedSources": [
+        "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "kc-mcbislamic-15pct-everyday-mega",
@@ -269,47 +239,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
-    },
-    {
-      "id": "disco-mcb-12pct-everyday-1212",
-      "category": "Daraz Mega Campaigns",
-      "title": "12% off (12.12 Daraz Campaign) — Visa Gold Credit Card, Visa Platinum Credit Card, Visa Platinum Debit Card +4 more",
-      "bankName": "MCB",
-      "discountDisplay": "12% OFF (Cap PKR 1,200)",
-      "discountPercent": 12,
-      "minSpendPkr": 3000,
-      "maxCapPkr": 1200,
-      "validDays": [
-        "Everyday"
-      ],
-      "validityDates": "Valid until 22/12/2026",
-      "eligibleCards": [
-        "Visa Gold Credit Card",
-        "Visa Platinum Credit Card",
-        "Visa Platinum Debit Card",
-        "Nayab Visa Debit Card",
-        "Visa Gold Debit Card",
-        "Visa Classic Credit Card",
-        "Visa Silver Debit Card"
-      ],
-      "terms": [
-        "Campaign tenure: 11thDecember (8:00 PM) to 22nd December -2026 - 12 Days",
-        "Discount: 12% capped at PKR 1,200 whichever is the lowest for MCB Visa Platinum, Gold / Nayab & Silver/Classic Debit & Credit Cards",
-        "Min Order Value: (MOV) 3,000/-",
-        "Total 5 transactions during campaign",
-        "Customers must collect respective MCB12% discount vouchers from Daraz prior to checkout and payment",
-        "MCB discount will be on top of other Daraz discounts during the Campaign period.",
-        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
-        "Terms & Conditions apply."
-      ],
-      "status": "Active",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-17926483",
-      "sourceName": "Disco.pk",
-      "verifiedSources": [
-        "Disco.pk"
-      ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "kc-hbl-12pct-monday,sunday,tuesday-weekly",
@@ -343,7 +273,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "kc-hblislamic-12pct-monday,sunday,tuesday-weekly",
@@ -377,7 +307,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "kc-mcbislamic-12pct-monday,sunday,tuesday-weekly",
@@ -411,7 +341,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "disco-askaribank-10pct-saturday-weekly",
@@ -459,7 +389,7 @@
         "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "disco-mcb-10pct-friday,saturday,sunday-weekly",
@@ -475,7 +405,7 @@
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Valid until 22/12/2026",
+      "validityDates": "Valid until 31/12/2026",
       "eligibleCards": [
         "Visa Platinum Credit Card",
         "Visa Platinum Debit Card"
@@ -490,13 +420,13 @@
         "Terms & Conditions apply."
       ],
       "status": "Active",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-17926483",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
       "sourceName": "Disco.pk + KonsaCard",
       "verifiedSources": [
         "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "disco-standardchartered-10pct-sunday-supersunday",
@@ -524,7 +454,7 @@
       "verifiedSources": [
         "Disco.pk"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "disco-hbl-10pct-wednesday-collectible",
@@ -586,7 +516,7 @@
         "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "kc-hblislamic-10pct-wednesday-collectible",
@@ -622,7 +552,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     },
     {
       "id": "disco-mcb-8pct-friday,saturday,sunday-weekly",
@@ -638,7 +568,7 @@
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Valid until 22/12/2026",
+      "validityDates": "Valid until 31/12/2026",
       "eligibleCards": [
         "Nayab Visa Debit Card",
         "Visa Gold Debit Card",
@@ -656,14 +586,14 @@
         "Terms & Conditions apply."
       ],
       "status": "Active",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-17926483",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
       "sourceName": "Disco.pk + KonsaCard",
       "verifiedSources": [
         "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2026-12-20T15:44:33.092Z"
+      "scrapedAt": "2026-12-30T12:20:48.288Z"
     }
   ],
-  "scrapedAt": "2026-12-20T15:44:33.092Z"
+  "scrapedAt": "2026-12-30T12:20:48.288Z"
 }
