@@ -1,6 +1,15 @@
 import fs from 'fs';
 import path from 'path';
 
+export interface SourceStat {
+  name: string;
+  url: string;
+  status: 'ok' | 'partial' | 'failed';
+  via: string;
+  offersFound: number;
+  note?: string;
+}
+
 export interface CardOffer {
   id: string;
   category?: string;
@@ -17,19 +26,28 @@ export interface CardOffer {
   terms?: string[];
   status?: string;
   sourceUrl: string;
+  sourceName?: string;
+  verifiedSources?: string[];
   scrapedAt: string;
 }
 
 export interface StateData {
   lastDigestDatePKT: string;
   source?: string;
+  sources?: string[];
+  sourceStats?: SourceStat[];
   categories?: string[];
   offers: CardOffer[];
   scrapedAt: string;
 }
 
-const DISCO_SEARCH_URL = 'https://www.disco.pk/search?q=daraz';
 const DISCO_ORIGIN = 'https://www.disco.pk';
+const DISCO_SEARCH_URL = 'https://www.disco.pk/search?q=daraz';
+const DISCO_MERCHANT_URL = 'https://www.disco.pk/merchant/daraz';
+const DISCO_SUPER_SUNDAY_URL = 'https://www.disco.pk/merchant/daraz-super-sunday';
+const DISCO_SITEMAP_URL = 'https://www.disco.pk/sitemap.xml';
+const KONSACARD_DARAZ_URL = 'https://konsacard.pk/deals/e-stores/daraz/';
+
 const MAX_TRUSTED_PERCENT = 90;
 
 const BROWSER_UA =
@@ -55,6 +73,10 @@ const KNOWN_BANK_ALIASES: Array<[string, string[]]> = [
   ['Soneri Bank', ['soneri bank', 'soneri']],
   ['JS Bank', ['js bank']],
   ['UBL', ['united bank', 'ubl']],
+  ['Easypaisa', ['easypaisa', 'telenor microfinance']],
+  ['JazzCash', ['jazzcash', 'jazz cash', 'mobilink microfinance']],
+  ['SadaPay', ['sadapay', 'sada pay']],
+  ['NayaPay', ['nayapay', 'naya pay']],
 ];
 
 function getCurrentPktDate(): { pktDateStr: string; dmyStr: string } {
@@ -67,8 +89,8 @@ function getCurrentPktDate(): { pktDateStr: string; dmyStr: string } {
   }).formatToParts(now);
 
   const year = parts.find((p) => p.type === 'year')?.value || '2026';
-  const month = parts.find((p) => p.type === 'month')?.value || '11';
-  const day = parts.find((p) => p.type === 'day')?.value || '01';
+  const month = parts.find((p) => p.type === 'month')?.value || '12';
+  const day = parts.find((p) => p.type === 'day')?.value || '20';
 
   return {
     pktDateStr: `${year}-${month}-${day}`,
@@ -100,10 +122,11 @@ function stripHtmlEntities(raw: string): string {
     .replace(/<[^>]+>/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&nbsp;/g, ' ')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#39;|&apos;|&#x27;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
+    .replace(/&ndash;|&mdash;/g, '–')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -128,70 +151,111 @@ function normalizeDaysKey(days: string[]): string {
   return norm.join(',') || 'everyday';
 }
 
-function toDiscoRelayUrl(rawUrl: string): string {
-  const parsed = new URL(rawUrl);
-  const sep = parsed.search ? '&' : '?';
-  return `https://www-disco-pk.translate.goog${parsed.pathname}${parsed.search}${sep}_x_tr_sl=es&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp`;
+function classifyOfferCategory(title: string, detailUrl: string, descText: string): string {
+  const combined = `${title} ${detailUrl} ${descText}`.toLowerCase();
+  if (/super[-\s]*sunday/.test(combined)) return 'Daraz Super Sunday';
+  if (/new\s*user/.test(combined)) return 'Daraz New User Offers';
+  if (/12\.12|11\.11|mega\s*campaign|campaign\s*tenure/.test(combined)) return 'Daraz Mega Campaigns';
+  return 'Daraz Card Discounts';
 }
 
-function isValidDiscoPayload(html: string, kind: 'search' | 'detail'): boolean {
-  if (!html || html.length < 1500) return false;
+function deriveScopeKey(title: string, category: string): string {
+  const low = `${title} ${category}`.toLowerCase();
+  if (low.includes('new user')) return 'newuser';
+  if (low.includes('super sunday')) return 'supersunday';
+  if (low.includes('12.12')) return '1212';
+  if (low.includes('11.11')) return '1111';
+  if (low.includes('mega campaign')) return 'mega';
+  if (low.includes('collectible')) return 'collectible';
+  return 'weekly';
+}
+
+function toTranslateRelayUrl(rawUrl: string): string {
+  const parsed = new URL(rawUrl);
+  const relayHost = parsed.hostname.replace(/\./g, '-') + '.translate.goog';
+  const sep = parsed.search ? '&' : '?';
+  return `https://${relayHost}${parsed.pathname}${parsed.search}${sep}_x_tr_sl=es&_x_tr_tl=en&_x_tr_hl=en&_x_tr_pto=wapp`;
+}
+
+function isValidPayload(html: string, kind: 'disco-search' | 'disco-detail' | 'disco-sitemap' | 'konsacard'): boolean {
+  if (!html || html.length < 1000) return false;
   if (/just a moment|cf-browser-verification|attention required! \| cloudflare/i.test(html)) {
     return false;
   }
-  return kind === 'search'
-    ? /\/discount\/[a-zA-Z0-9_-]+/i.test(html)
-    : html.includes('offer-block-details') || html.includes('application/ld+json');
+  switch (kind) {
+    case 'disco-search':
+      return /\/discount\/[a-zA-Z0-9_-]+/i.test(html);
+    case 'disco-detail':
+      return html.includes('offer-block-details') || html.includes('application/ld+json');
+    case 'disco-sitemap':
+      return html.includes('<urlset') || html.includes('<loc>');
+    case 'konsacard':
+      return html.includes('oc-bank') || (html.includes('<table') && /daraz/i.test(html));
+  }
 }
 
-async function fetchHtmlRaw(url: string): Promise<{ status: number; html: string }> {
-  const res = await fetch(url, {
-    headers: {
-      'User-Agent': BROWSER_UA,
-      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-      'Accept-Language': 'en-US,en;q=0.9',
-      Referer: 'https://www.disco.pk/',
-      'Upgrade-Insecure-Requests': '1',
-    },
-  });
-  const html = await res.text();
-  return { status: res.status, html };
-}
-
-async function fetchDiscoHtml(
-  url: string,
-  kind: 'search' | 'detail'
-): Promise<{ status: number; html: string; via: string }> {
-  let lastStatus = 0;
+async function fetchTextRaw(url: string, referer: string): Promise<{ status: number; body: string }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 18000);
   try {
-    const direct = await fetchHtmlRaw(url);
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': BROWSER_UA,
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        Referer: referer,
+        'Upgrade-Insecure-Requests': '1',
+      },
+    });
+    const body = await res.text();
+    return { status: res.status, body };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchWithRelayFallback(
+  url: string,
+  kind: 'disco-search' | 'disco-detail' | 'disco-sitemap' | 'konsacard'
+): Promise<{ status: number; body: string; via: string }> {
+  const parsed = new URL(url);
+  const referer = `${parsed.origin}/`;
+  let lastStatus = 0;
+
+  try {
+    const direct = await fetchTextRaw(url, referer);
     lastStatus = direct.status;
-    if (direct.status >= 200 && direct.status < 400 && isValidDiscoPayload(direct.html, kind)) {
+    if (direct.status >= 200 && direct.status < 400 && isValidPayload(direct.body, kind)) {
       return { ...direct, via: 'direct' };
     }
   } catch {
     // fall through to relay
   }
 
+  // Sitemap XML is large and doesn't need translate.goog unless blocked
   try {
-    const relayUrl = toDiscoRelayUrl(url);
-    const relayed = await fetchHtmlRaw(relayUrl);
+    const relayUrl = toTranslateRelayUrl(url);
+    const relayed = await fetchTextRaw(relayUrl, referer);
     lastStatus = relayed.status || lastStatus;
-    if (relayed.status >= 200 && relayed.status < 400 && isValidDiscoPayload(relayed.html, kind)) {
+    if (relayed.status >= 200 && relayed.status < 400 && isValidPayload(relayed.body, kind)) {
       return { ...relayed, via: 'relay' };
     }
   } catch {
     // fall through
   }
 
-  return { status: lastStatus, html: '', via: 'failed' };
+  return { status: lastStatus, body: '', via: 'failed' };
 }
 
-export function extractDiscoDetailUrlsFromSearch(searchHtml: string): string[] {
+export function extractDiscoDetailUrls(htmlOrXml: string): string[] {
   const urls: string[] = [];
   const seen = new Set<string>();
-  for (const m of searchHtml.matchAll(/(\/discount\/[a-zA-Z0-9_-]+)/gi)) {
-    const fullUrl = `${DISCO_ORIGIN}${m[1]}`;
+
+  for (const m of htmlOrXml.matchAll(/(\/discount\/[a-zA-Z0-9_-]+)/gi)) {
+    const slug = m[1];
+    if (!slug.toLowerCase().includes('daraz')) continue;
+    const fullUrl = `${DISCO_ORIGIN}${slug}`;
     if (!seen.has(fullUrl)) {
       seen.add(fullUrl);
       urls.push(fullUrl);
@@ -218,7 +282,7 @@ export function parseDiscoDetailPage(
         if (obj.validThrough) validThrough = String(obj.validThrough).trim();
       }
     } catch {
-      // ignore invalid JSON-LD block
+      // ignore malformed JSON-LD block
     }
   }
 
@@ -228,8 +292,6 @@ export function parseDiscoDetailPage(
 
   const canonicalBank =
     matchBankName(sellerBank) || matchBankName(detailUrl.replace(/-/g, ' ')) || sellerBank || 'Bank Partner';
-  const isSuperSunday = /super[-\s]*sunday/i.test(detailUrl) || /super[-\s]*sunday/i.test(html);
-  const category = isSuperSunday ? 'Daraz Super Sunday' : 'Daraz Card Discounts';
 
   const offers: CardOffer[] = [];
   const blocks = html.split('class="offer-block-details"').slice(1);
@@ -251,15 +313,21 @@ export function parseDiscoDetailPage(
 
     const descJoined = `${offerTitle} ${descLines.join(' ')}`;
 
-    const minM = descJoined.match(/minimum\s+(?:order\s+value|spend)[^0-9]{0,25}(?:PKR|Rs\.?)\s*([0-9,]+)/i);
+    const minM =
+      descJoined.match(/minimum\s+(?:order\s+value|spend)[^0-9]{0,25}(?:PKR|Rs\.?)\s*([0-9,]+)/i) ||
+      descJoined.match(/min(?:imum)?\s*order\s*value\s*[:\-]?\s*\(?MOV\)?\s*(?:PKR|Rs\.?)?\s*([0-9,]+)/i) ||
+      descJoined.match(/\(MOV\)\s*(?:PKR|Rs\.?)?\s*([0-9,]+)/i);
     const minSpendPkr = minM ? parseInt(minM[1].replace(/,/g, ''), 10) : 0;
 
     const capM =
-      descJoined.match(/(?:capping|maximum[^.]{0,35}?(?:discount|cap))[^0-9]{0,25}(?:PKR|Rs\.?)\s*([0-9,]+)/i) ||
+      descJoined.match(/(?:capping|capped\s+(?:to|at)|maximum[^.]{0,35}?(?:discount|cap))[^0-9]{0,25}(?:PKR|Rs\.?)\s*([0-9,]+)/i) ||
       descJoined.match(/maximum\s+(?:PKR|Rs\.?)\s*([0-9,]+)/i);
     const maxCapPkr = capM ? parseInt(capM[1].replace(/,/g, ''), 10) : 0;
 
     const validDays = parseDaysList(descJoined);
+    const category = classifyOfferCategory(offerTitle, detailUrl, descJoined);
+    const scopeKey = deriveScopeKey(offerTitle, category);
+
     const cardSummary =
       cards.length > 3 ? `${cards.slice(0, 3).join(', ')} +${cards.length - 3} more` : cards.join(', ');
     const discountDisplay = `${discountPercent}% OFF${maxCapPkr > 0 ? ` (Cap PKR ${maxCapPkr.toLocaleString()})` : ''}`;
@@ -269,7 +337,7 @@ export function parseDiscoDetailPage(
         : `Active (${isoToDmy(todayPkt)})`;
 
     offers.push({
-      id: `disco-${canonicalBank.toLowerCase().replace(/[^a-z0-9]/g, '')}-${discountPercent}pct-${normalizeDaysKey(validDays)}`,
+      id: `disco-${canonicalBank.toLowerCase().replace(/[^a-z0-9]/g, '')}-${discountPercent}pct-${normalizeDaysKey(validDays)}-${scopeKey}`,
       category,
       title: `${offerTitle}${cardSummary ? ` — ${cardSummary}` : ''}`,
       bankName: canonicalBank,
@@ -281,8 +349,10 @@ export function parseDiscoDetailPage(
       validityDates,
       eligibleCards: cards,
       terms: descLines,
-      status: 'Active on Disco.pk',
+      status: 'Active',
       sourceUrl: detailUrl,
+      sourceName: 'Disco.pk',
+      verifiedSources: ['Disco.pk'],
       scrapedAt,
     });
   }
@@ -290,21 +360,293 @@ export function parseDiscoDetailPage(
   return offers;
 }
 
-function deduplicateOffers(offers: CardOffer[]): CardOffer[] {
-  const map = new Map<string, CardOffer>();
-  for (const offer of offers) {
-    if (!map.has(offer.id)) {
-      map.set(offer.id, offer);
+export function parseKonsaCardDarazPage(
+  html: string,
+  pageUrl: string,
+  todayPkt: string,
+  scrapedAt: string
+): { offers: CardOffer[]; dateModified: string } {
+  let dateModified = '';
+  for (const jm of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    const dm = jm[1].match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/);
+    if (dm) {
+      dateModified = dm[1];
+      break;
     }
   }
-  return Array.from(map.values()).sort((a, b) => {
-    const diff = b.discountPercent - a.discountPercent;
-    return diff !== 0 ? diff : a.bankName.localeCompare(b.bankName);
+
+  const rows = [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].slice(1);
+  interface GroupedEntry {
+    bankName: string;
+    offerTitle: string;
+    discountPercent: number;
+    maxCapPkr: number;
+    validDays: string[];
+    cards: string[];
+    types: Set<string>;
+  }
+
+  const groups = new Map<string, GroupedEntry>();
+
+  for (const r of rows) {
+    const cells = [...r[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => stripHtmlEntities(c[1]));
+    if (cells.length < 7) continue;
+    const [rawBank, rawCard, rawType, rawDetails, rawDiscount, rawCap, rawDays] = cells;
+
+    const bankName = matchBankName(rawBank) || rawBank.replace(/\s+(Limited|Ltd\.?|Bank Limited)$/i, '').trim();
+    const pctM = rawDiscount.match(/(\d{1,2})\s*%/) || rawDetails.match(/(\d{1,2})\s*%/);
+    const discountPercent = pctM ? parseInt(pctM[1], 10) : 0;
+    if (!bankName || discountPercent <= 0 || discountPercent > MAX_TRUSTED_PERCENT) continue;
+
+    const capM = rawCap.match(/(?:PKR|Rs\.?)\s*([0-9,]+)/i);
+    const maxCapPkr = capM ? parseInt(capM[1].replace(/,/g, ''), 10) : 0;
+    const validDays = parseDaysList(rawDays || rawDetails);
+
+    const key = `${bankName.toLowerCase()}|${discountPercent}|${maxCapPkr}|${normalizeDaysKey(validDays)}|${rawDetails.toLowerCase().trim()}`;
+    const existing = groups.get(key);
+    if (existing) {
+      if (rawCard && !existing.cards.includes(rawCard)) existing.cards.push(rawCard);
+      if (rawType) existing.types.add(rawType);
+    } else {
+      groups.set(key, {
+        bankName,
+        offerTitle: rawDetails || `${discountPercent}% off`,
+        discountPercent,
+        maxCapPkr,
+        validDays,
+        cards: rawCard ? [rawCard] : [],
+        types: rawType ? new Set([rawType]) : new Set(),
+      });
+    }
+  }
+
+  const offers: CardOffer[] = [];
+  const validityDates = dateModified ? `Updated ${isoToDmy(dateModified)}` : `Active (${isoToDmy(todayPkt)})`;
+
+  for (const entry of groups.values()) {
+    const category = classifyOfferCategory(entry.offerTitle, pageUrl, entry.offerTitle);
+    const scopeKey = deriveScopeKey(entry.offerTitle, category);
+    const cardSummary =
+      entry.cards.length > 3
+        ? `${entry.cards.slice(0, 3).join(', ')} +${entry.cards.length - 3} more`
+        : entry.cards.join(', ');
+    const typesText = Array.from(entry.types).join(' & ');
+    const discountDisplay = `${entry.discountPercent}% OFF${entry.maxCapPkr > 0 ? ` (Cap PKR ${entry.maxCapPkr.toLocaleString()})` : ''}`;
+
+    const terms: string[] = [];
+    if (typesText) terms.push(`Eligible card types: ${typesText}.`);
+    if (entry.maxCapPkr > 0) terms.push(`Maximum discount cap: PKR ${entry.maxCapPkr.toLocaleString()}.`);
+    terms.push(`Active on: ${entry.validDays.join(', ')}.`);
+    terms.push('Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout.');
+
+    offers.push({
+      id: `kc-${entry.bankName.toLowerCase().replace(/[^a-z0-9]/g, '')}-${entry.discountPercent}pct-${normalizeDaysKey(entry.validDays)}-${scopeKey}`,
+      category,
+      title: `${entry.offerTitle}${cardSummary ? ` — ${cardSummary}` : ''}`,
+      bankName: entry.bankName,
+      discountDisplay,
+      discountPercent: entry.discountPercent,
+      minSpendPkr: 0,
+      maxCapPkr: entry.maxCapPkr,
+      validDays: entry.validDays,
+      validityDates,
+      eligibleCards: entry.cards,
+      terms,
+      status: 'Active',
+      sourceUrl: pageUrl,
+      sourceName: 'KonsaCard',
+      verifiedSources: ['KonsaCard'],
+      scrapedAt,
+    });
+  }
+
+  return { offers, dateModified };
+}
+
+function mergeAndDeduplicateOffers(offers: CardOffer[]): CardOffer[] {
+  // Collapse exact duplicate offers across pages (e.g., 7 identical MCB slugs on Disco.pk)
+  // AND merge matching deals discovered on both Disco.pk and KonsaCard.
+  const merged = new Map<string, CardOffer>();
+
+  for (const offer of offers) {
+    const scopeKey = deriveScopeKey(offer.title || '', offer.category || '');
+    const mergeKey = `${offer.bankName.toLowerCase()}|${offer.discountPercent}|${normalizeDaysKey(offer.validDays)}|${scopeKey}`;
+    const existing = merged.get(mergeKey);
+
+    if (!existing) {
+      merged.set(mergeKey, {
+        ...offer,
+        eligibleCards: Array.from(new Set(offer.eligibleCards || [])),
+        terms: Array.from(new Set(offer.terms || [])),
+        verifiedSources: Array.from(new Set(offer.verifiedSources || (offer.sourceName ? [offer.sourceName] : []))),
+      });
+      continue;
+    }
+
+    const existingSources = new Set(existing.verifiedSources || []);
+    for (const s of offer.verifiedSources || (offer.sourceName ? [offer.sourceName] : [])) {
+      existingSources.add(s);
+    }
+    const mergedCards = Array.from(new Set([...(existing.eligibleCards || []), ...(offer.eligibleCards || [])]));
+    const minSpendPkr = Math.max(existing.minSpendPkr || 0, offer.minSpendPkr || 0);
+    const maxCapPkr = Math.max(existing.maxCapPkr || 0, offer.maxCapPkr || 0);
+
+    // Prefer Disco.pk's richer T&Cs and explicit valid-until date when available
+    const incomingIsDisco = offer.sourceName === 'Disco.pk';
+    const existingIsDisco = existing.sourceName === 'Disco.pk';
+    const baseTitle = incomingIsDisco && !existingIsDisco ? offer.title : existing.title;
+    const rawOfferPart = (baseTitle || '').split(' — ')[0].trim();
+    const cardSummary =
+      mergedCards.length > 3 ? `${mergedCards.slice(0, 3).join(', ')} +${mergedCards.length - 3} more` : mergedCards.join(', ');
+
+    const validityDates =
+      existing.validityDates.startsWith('Valid until')
+        ? existing.validityDates
+        : offer.validityDates.startsWith('Valid until')
+        ? offer.validityDates
+        : existing.validityDates;
+
+    const terms =
+      (incomingIsDisco && !existingIsDisco) || (offer.terms?.length || 0) > (existing.terms?.length || 0)
+        ? offer.terms || existing.terms
+        : existing.terms || offer.terms;
+
+    const discountDisplay = `${existing.discountPercent}% OFF${maxCapPkr > 0 ? ` (Cap PKR ${maxCapPkr.toLocaleString()})` : ''}`;
+
+    merged.set(mergeKey, {
+      ...existing,
+      id: existing.id.startsWith('disco-') ? existing.id : incomingIsDisco ? offer.id : existing.id,
+      title: `${rawOfferPart}${cardSummary ? ` — ${cardSummary}` : ''}`,
+      discountDisplay,
+      minSpendPkr,
+      maxCapPkr,
+      validityDates,
+      eligibleCards: mergedCards,
+      terms,
+      sourceUrl: existingIsDisco ? existing.sourceUrl : incomingIsDisco ? offer.sourceUrl : existing.sourceUrl,
+      sourceName: Array.from(existingSources).join(' + '),
+      verifiedSources: Array.from(existingSources).sort(),
+    });
+  }
+
+  return Array.from(merged.values()).sort((a, b) => {
+    const pctDiff = b.discountPercent - a.discountPercent;
+    if (pctDiff !== 0) return pctDiff;
+    const capDiff = (b.maxCapPkr || 0) - (a.maxCapPkr || 0);
+    if (capDiff !== 0) return capDiff;
+    return a.bankName.localeCompare(b.bankName);
   });
 }
 
+async function scrapeDiscoSources(todayPkt: string, scrapedAt: string): Promise<{ offers: CardOffer[]; stat: SourceStat }> {
+  const discoveredUrls = new Set<string>();
+  const discoveryVias = new Set<string>();
+
+  const hubUrls: Array<{ url: string; kind: 'disco-search' | 'disco-sitemap' }> = [
+    { url: DISCO_SEARCH_URL, kind: 'disco-search' },
+    { url: DISCO_MERCHANT_URL, kind: 'disco-search' },
+    { url: DISCO_SUPER_SUNDAY_URL, kind: 'disco-search' },
+    { url: DISCO_SITEMAP_URL, kind: 'disco-sitemap' },
+  ];
+
+  for (const hub of hubUrls) {
+    const { status, body, via } = await fetchWithRelayFallback(hub.url, hub.kind);
+    if (body) {
+      discoveryVias.add(via);
+      const found = extractDiscoDetailUrls(body);
+      for (const u of found) discoveredUrls.add(u);
+      console.log(`[DISCO HUB] ${found.length} link(s) via ${via} | ${hub.url}`);
+    } else {
+      console.warn(`[DISCO HUB] Failed (HTTP ${status}) | ${hub.url}`);
+    }
+  }
+
+  if (discoveredUrls.size === 0) {
+    return {
+      offers: [],
+      stat: {
+        name: 'Disco.pk',
+        url: DISCO_MERCHANT_URL,
+        status: 'failed',
+        via: 'failed',
+        offersFound: 0,
+        note: 'No Daraz discount URLs discovered',
+      },
+    };
+  }
+
+  const allOffers: CardOffer[] = [];
+  const seenContentHashes = new Set<string>();
+  let okPages = 0;
+
+  for (const detailUrl of discoveredUrls) {
+    const { status, body, via } = await fetchWithRelayFallback(detailUrl, 'disco-detail');
+    if (!body) {
+      console.warn(`  [DISCO ${status}] Failed detail page | ${detailUrl}`);
+      continue;
+    }
+    okPages++;
+    discoveryVias.add(via);
+    const parsed = parseDiscoDetailPage(body, detailUrl, todayPkt, scrapedAt);
+    const signature = parsed.map((p) => `${p.bankName}|${p.discountPercent}|${p.maxCapPkr}|${p.validDays.join(',')}|${p.category}`).join(';');
+    if (signature && seenContentHashes.has(signature)) {
+      console.log(`  [DISCO ${status}] duplicate campaign skipped (${via}) | ${detailUrl}`);
+      continue;
+    }
+    if (signature) seenContentHashes.add(signature);
+    allOffers.push(...parsed);
+    console.log(`  [DISCO ${status}] ${parsed.length} offer tier(s) (${via}) | ${detailUrl}`);
+  }
+
+  const deduped = mergeAndDeduplicateOffers(allOffers);
+  return {
+    offers: allOffers,
+    stat: {
+      name: 'Disco.pk',
+      url: DISCO_MERCHANT_URL,
+      status: okPages === discoveredUrls.size ? 'ok' : okPages > 0 ? 'partial' : 'failed',
+      via: Array.from(discoveryVias).join('/') || 'failed',
+      offersFound: deduped.length,
+      note: `${okPages}/${discoveredUrls.size} pages scanned`,
+    },
+  };
+}
+
+async function scrapeKonsaCardSource(todayPkt: string, scrapedAt: string): Promise<{ offers: CardOffer[]; stat: SourceStat }> {
+  const { status, body, via } = await fetchWithRelayFallback(KONSACARD_DARAZ_URL, 'konsacard');
+  if (!body) {
+    console.warn(`[KONSACARD] Failed (HTTP ${status}) | ${KONSACARD_DARAZ_URL}`);
+    return {
+      offers: [],
+      stat: {
+        name: 'KonsaCard',
+        url: KONSACARD_DARAZ_URL,
+        status: 'failed',
+        via: 'failed',
+        offersFound: 0,
+        note: `HTTP ${status}`,
+      },
+    };
+  }
+
+  const { offers, dateModified } = parseKonsaCardDarazPage(body, KONSACARD_DARAZ_URL, todayPkt, scrapedAt);
+  console.log(`[KONSACARD ${status}] ${offers.length} grouped offer tier(s) via ${via} (updated ${dateModified || 'today'})`);
+
+  return {
+    offers,
+    stat: {
+      name: 'KonsaCard',
+      url: KONSACARD_DARAZ_URL,
+      status: offers.length > 0 ? 'ok' : 'failed',
+      via,
+      offersFound: offers.length,
+      note: dateModified ? `Updated ${isoToDmy(dateModified)}` : undefined,
+    },
+  };
+}
+
 export async function runTracker(): Promise<void> {
-  console.log(`=== DISCO.PK DARAZ DISCOUNT TRACKER STARTED (${DISCO_SEARCH_URL}) ===`);
+  console.log('=== MULTI-SOURCE DARAZ BANK & CARD DISCOUNT TRACKER STARTED ===');
 
   const { pktDateStr } = getCurrentPktDate();
   const scrapedAt = new Date().toISOString();
@@ -313,52 +655,44 @@ export async function runTracker(): Promise<void> {
   fs.mkdirSync(stateDir, { recursive: true });
   const stateFilePath = path.join(stateDir, 'state.json');
 
-  const { status: searchStatus, html: searchHtml, via: searchVia } = await fetchDiscoHtml(DISCO_SEARCH_URL, 'search');
-  if (!searchHtml) {
-    console.error(`CRITICAL: Failed to fetch ${DISCO_SEARCH_URL} (HTTP ${searchStatus}). Preserving prior state.`);
+  const [discoResult, konsaResult] = await Promise.all([
+    scrapeDiscoSources(pktDateStr, scrapedAt),
+    scrapeKonsaCardSource(pktDateStr, scrapedAt),
+  ]);
+
+  const rawCombined = [...discoResult.offers, ...konsaResult.offers];
+  const finalOffers = mergeAndDeduplicateOffers(rawCombined);
+
+  if (finalOffers.length === 0) {
+    console.error('CRITICAL: All sources failed to return valid Daraz offers. Preserving prior state.');
     process.exitCode = 1;
     return;
   }
 
-  const detailUrls = extractDiscoDetailUrlsFromSearch(searchHtml);
-  console.log(`[DISCO SEARCH] Found ${detailUrls.length} Daraz discount page(s) via ${searchVia} on ${DISCO_SEARCH_URL}`);
-
-  const allExtractedOffers: CardOffer[] = [];
-  for (const detailUrl of detailUrls) {
-    try {
-      const { status, html, via } = await fetchDiscoHtml(detailUrl, 'detail');
-      if (html) {
-        const pageOffers = parseDiscoDetailPage(html, detailUrl, pktDateStr, scrapedAt);
-        allExtractedOffers.push(...pageOffers);
-        console.log(`  [${status}] ${pageOffers.length} offer tier(s) (${via}) | ${detailUrl}`);
-      } else {
-        console.warn(`  [${status}] Failed detail page | ${detailUrl}`);
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`  [ERR] ${detailUrl}: ${msg}`);
-    }
-  }
-
-  const finalOffers = deduplicateOffers(allExtractedOffers);
-  if (detailUrls.length > 0 && finalOffers.length === 0) {
-    console.error('CRITICAL: Found Disco.pk links but extracted 0 valid offers (possible block). Preserving prior state.');
-    process.exitCode = 1;
-    return;
-  }
-  console.log(`\n=== SCRAPE COMPLETE: ${finalOffers.length} OFFER TIER(S) FROM DISCO.PK ===`);
-
+  const uniqueBanks = Array.from(new Set(finalOffers.map((o) => o.bankName))).sort();
   const categories = Array.from(new Set(finalOffers.map((o) => o.category || 'Daraz Card Discounts')));
+  const sources = [
+    DISCO_SEARCH_URL,
+    DISCO_MERCHANT_URL,
+    DISCO_SUPER_SUNDAY_URL,
+    DISCO_SITEMAP_URL,
+    KONSACARD_DARAZ_URL,
+  ];
+
   const newState: StateData = {
     lastDigestDatePKT: pktDateStr,
-    source: DISCO_SEARCH_URL,
-    categories: categories.length > 0 ? categories : ['Daraz Card Discounts', 'Daraz Super Sunday'],
+    source: 'Multi-Source (Disco.pk + KonsaCard)',
+    sources,
+    sourceStats: [discoResult.stat, konsaResult.stat],
+    categories,
     offers: finalOffers,
     scrapedAt,
   };
 
   fs.writeFileSync(stateFilePath, JSON.stringify(newState, null, 2) + '\n');
-  console.log(`Saved fresh Disco.pk state to data/state.json (${finalOffers.length} offer(s))`);
+  console.log(
+    `\n=== COMPLETE: ${finalOffers.length} UNIQUE OFFER TIER(S) ACROSS ${uniqueBanks.length} BANK(S): ${uniqueBanks.join(', ')} ===`
+  );
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('tracker.ts')) {

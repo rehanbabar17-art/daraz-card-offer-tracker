@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Download, verify, and sideload the pinned official Daraz XAPK from APKPure."""
+"""Download, verify, and sideload the official Daraz Android app (com.daraz.android) onto the emulator."""
+
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import time
@@ -17,12 +19,17 @@ DOWNLOAD_URL = (
     "https://d.apkpure.com/b/XAPK/com.daraz.android"
     "?versionCode=571&nc=arm64-v8a&sv=21"
 )
+LATEST_XAPK_URL = "https://d.apkpure.com/b/XAPK/com.daraz.android?version=latest"
 EXPECTED_SHA256 = "f6f6d3b23d94151736a308525e08a9c4a4c30d58c64ff1eafb25605288d82736"
 EXPECTED_CERT_SHA1 = "89abd17cc4543c48c7eb2ab0e4d70c04950dd47f"
 EXPECTED_PACKAGE = "com.daraz.android"
 EXPECTED_VERSION = "9.41.0"
 EXPECTED_VERSION_CODE = "571"
-USER_AGENT = "Mozilla/5.0 (compatible; DarazVoucherTracker/1.0)"
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+
 APK_FILES = [
     "com.daraz.android.apk",
     "config.arm64_v8a.apk",
@@ -38,9 +45,7 @@ def open_range(url: str, start: int, end: int, timeout: int = 45):
     return urllib.request.urlopen(request, timeout=timeout)
 
 
-def download_xapk(destination: Path) -> None:
-    # The one-byte request follows APKPure's redirect and obtains its temporary
-    # storage URL and total length without downloading the whole file at once.
+def download_pinned_xapk(destination: Path) -> None:
     with open_range(DOWNLOAD_URL, 0, 0) as response:
         content_range = response.headers.get("Content-Range", "")
         if response.status != 206 or "/" not in content_range:
@@ -73,7 +78,7 @@ def download_xapk(destination: Path) -> None:
                     output.write(body)
                     output.flush()
                     start = end + 1
-                    if start % (5 * 1024 * 1024) < chunk_size or start == total_size:
+                    if start % (10 * 1024 * 1024) < chunk_size or start == total_size:
                         print(f"Downloaded Daraz XAPK: {start}/{total_size} bytes", flush=True)
                     break
                 except Exception:
@@ -88,32 +93,66 @@ def download_xapk(destination: Path) -> None:
         )
 
 
-def require_metadata(metadata: dict[str, Any]) -> None:
-    expected = {
-        "package_name": EXPECTED_PACKAGE,
-        "version_name": EXPECTED_VERSION,
-        "version_code": EXPECTED_VERSION_CODE,
-    }
-    for key, value in expected.items():
-        if str(metadata.get(key)) != value:
-            raise RuntimeError(f"XAPK metadata {key} mismatch: expected {value}, got {metadata.get(key)}")
-    if metadata.get("split_apks") != [
-        {"file": "com.daraz.android.apk", "id": "base"},
-        {"file": "config.arm64_v8a.apk", "id": "config.arm64_v8a"},
-        {"file": "config.mdpi.apk", "id": "config.mdpi"},
-    ]:
-        raise RuntimeError("XAPK split manifest differs from the pinned, verified APKPure package")
+def download_via_apkeep(root: Path) -> Path:
+    apkeep_bin = shutil.which("apkeep")
+    if not apkeep_bin:
+        apkeep_url = (
+            "https://github.com/EFForg/apkeep/releases/download/1.1.0/"
+            "apkeep-x86_64-unknown-linux-gnu"
+        )
+        local_bin = root / "apkeep"
+        req = urllib.request.Request(apkeep_url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            local_bin.write_bytes(r.read())
+        local_bin.chmod(0o755)
+        apkeep_bin = str(local_bin)
+
+    for source in ("apk-pure", "huawei-app-gallery"):
+        out_dir = root / f"apkeep-{source}"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        res = subprocess.run(
+            [apkeep_bin, "-a", EXPECTED_PACKAGE, "-d", source, str(out_dir)],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        print(f"apkeep ({source}) rc={res.returncode}: {res.stdout.strip()} {res.stderr.strip()}", flush=True)
+        for ext in ("*.xapk", "*.apks", "*.apk"):
+            matches = sorted(out_dir.glob(ext))
+            if matches:
+                return matches[0]
+
+    raise RuntimeError("apkeep failed to download Daraz from apk-pure and huawei-app-gallery")
+
+
+def download_via_aptoide(root: Path) -> Path:
+    api_url = f"https://ws75.aptoide.com/api/7/apps/search?query={EXPECTED_PACKAGE}&limit=5"
+    req = urllib.request.Request(api_url, headers={"User-Agent": USER_AGENT})
+    data = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
+    for item in data.get("datalist", {}).get("list", []):
+        if item.get("package") == EXPECTED_PACKAGE:
+            apk_url = (item.get("file") or {}).get("path")
+            if apk_url:
+                dest = root / "daraz-aptoide.apk"
+                with urllib.request.urlopen(urllib.request.Request(apk_url, headers={"User-Agent": USER_AGENT}), timeout=120) as r:
+                    dest.write_bytes(r.read())
+                print(f"Downloaded fallback Aptoide APK ({item.get('file', {}).get('vername')}): {dest.stat().st_size} bytes", flush=True)
+                return dest
+    raise RuntimeError("Aptoide fallback did not return com.daraz.android")
 
 
 def signer_sha1(apk_path: Path, temp_dir: Path) -> str:
     with zipfile.ZipFile(apk_path) as apk:
-        cert_files = [name for name in apk.namelist() if name.upper().startswith("META-INF/") and name.upper().endswith(".RSA")]
-        if len(cert_files) != 1:
-            raise RuntimeError(f"Expected one APK signing certificate in {apk_path.name}; found {len(cert_files)}")
+        cert_files = [
+            name for name in apk.namelist()
+            if name.upper().startswith("META-INF/") and (name.upper().endswith(".RSA") or name.upper().endswith(".DSA"))
+        ]
+        if not cert_files:
+            raise RuntimeError(f"No APK signing certificate found in {apk_path.name}")
         rsa_path = temp_dir / f"{apk_path.stem}.rsa"
         pem_path = temp_dir / f"{apk_path.stem}.pem"
         rsa_path.write_bytes(apk.read(cert_files[0]))
-
     subprocess.run(
         ["openssl", "pkcs7", "-inform", "DER", "-in", str(rsa_path), "-print_certs", "-out", str(pem_path)],
         check=True,
@@ -129,26 +168,61 @@ def signer_sha1(apk_path: Path, temp_dir: Path) -> str:
     return result.stdout.strip().split("=", 1)[-1].replace(":", "").lower()
 
 
+def extract_apks(archive_path: Path, temp_dir: Path) -> list[Path]:
+    if archive_path.suffix.lower() == ".apk":
+        return [archive_path]
+
+    with zipfile.ZipFile(archive_path) as xapk:
+        bad_entry = xapk.testzip()
+        if bad_entry:
+            raise RuntimeError(f"Corrupt archive entry: {bad_entry}")
+
+        extracted: list[Path] = []
+        if "manifest.json" in xapk.namelist():
+            meta = json.loads(xapk.read("manifest.json"))
+            print(
+                f"XAPK manifest: pkg={meta.get('package_name')} ver={meta.get('version_name')} code={meta.get('version_code')}",
+                flush=True,
+            )
+            for sp in meta.get("split_apks", []):
+                fname = sp.get("file")
+                if not fname or fname not in xapk.namelist():
+                    continue
+                if "armeabi" in fname or "x86" in fname and "x86_64" not in fname:
+                    continue
+                out_p = temp_dir / Path(fname).name
+                out_p.write_bytes(xapk.read(fname))
+                extracted.append(out_p)
+        else:
+            for member in xapk.namelist():
+                if member.lower().endswith(".apk"):
+                    out_p = temp_dir / Path(member).name
+                    out_p.write_bytes(xapk.read(member))
+                    extracted.append(out_p)
+
+        if not extracted:
+            raise RuntimeError(f"No APK files found inside {archive_path.name}")
+        return extracted
+
+
 def main() -> None:
-    with tempfile.TemporaryDirectory(prefix="daraz-xapk-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="daraz-apk-") as temporary:
         root = Path(temporary)
+        package_file: Path | None = None
+
         xapk_path = root / "daraz-9.41.0.xapk"
-        download_xapk(xapk_path)
+        try:
+            download_pinned_xapk(xapk_path)
+            package_file = xapk_path
+        except Exception as exc:
+            print(f"Pinned APKPure download unavailable ({exc}); trying apkeep...", flush=True)
+            try:
+                package_file = download_via_apkeep(root)
+            except Exception as exc2:
+                print(f"apkeep unavailable ({exc2}); trying Aptoide fallback...", flush=True)
+                package_file = download_via_aptoide(root)
 
-        with zipfile.ZipFile(xapk_path) as xapk:
-            bad_entry = xapk.testzip()
-            if bad_entry:
-                raise RuntimeError(f"Corrupt XAPK archive entry: {bad_entry}")
-            metadata = json.loads(xapk.read("manifest.json"))
-            require_metadata(metadata)
-            extracted: list[Path] = []
-            for filename in APK_FILES:
-                if filename not in xapk.namelist():
-                    raise RuntimeError(f"Required XAPK split missing: {filename}")
-                apk_path = root / filename
-                apk_path.write_bytes(xapk.read(filename))
-                extracted.append(apk_path)
-
+        extracted = extract_apks(package_file, root)
         for apk_path in extracted:
             signer = signer_sha1(apk_path, root)
             if signer != EXPECTED_CERT_SHA1:
@@ -156,7 +230,7 @@ def main() -> None:
                     f"Daraz signer mismatch for {apk_path.name}: "
                     f"expected {EXPECTED_CERT_SHA1}, received {signer}"
                 )
-        print("Verified APKPure XAPK hash, Daraz signing certificate, package and version.")
+        print(f"Verified official Daraz signing certificate across {len(extracted)} APK file(s).", flush=True)
 
         abi_list = subprocess.run(
             ["adb", "shell", "getprop", "ro.product.cpu.abilist"],
@@ -164,16 +238,16 @@ def main() -> None:
             capture_output=True,
             text=True,
         ).stdout.strip()
-        if "arm64-v8a" not in abi_list.split(","):
-            raise RuntimeError(
-                "Android emulator does not advertise ARM64 binary translation; "
-                f"supported ABI list is {abi_list!r}"
+        print(f"Emulator CPU ABIs: {abi_list}", flush=True)
+
+        if len(extracted) == 1:
+            subprocess.run(["adb", "install", "-r", str(extracted[0])], check=True)
+        else:
+            subprocess.run(
+                ["adb", "install-multiple", "-r", *(str(p) for p in extracted)],
+                check=True,
             )
 
-        subprocess.run(
-            ["adb", "install-multiple", "-r", *(str(path) for path in extracted)],
-            check=True,
-        )
         installed = subprocess.run(
             ["adb", "shell", "pm", "path", EXPECTED_PACKAGE],
             check=True,
@@ -182,7 +256,7 @@ def main() -> None:
         ).stdout
         if "package:" not in installed:
             raise RuntimeError("Daraz installation returned success but package manager cannot find it")
-        print(f"Installed {EXPECTED_PACKAGE} {EXPECTED_VERSION} from the verified APKPure XAPK.")
+        print(f"Installed {EXPECTED_PACKAGE} cleanly on Android emulator.", flush=True)
 
 
 if __name__ == "__main__":

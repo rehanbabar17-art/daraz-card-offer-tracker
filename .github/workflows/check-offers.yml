@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
-      - name: Run Disco.pk Daraz Discount Tracker
+      - name: Run Multi-Source Daraz Discount Tracker
         run: npx tsx src/tracker.ts
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}

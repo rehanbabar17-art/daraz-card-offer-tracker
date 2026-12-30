@@ -2,26 +2,28 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   CreditCard,
   Tag,
-  ShoppingBag,
   ExternalLink,
   Check,
-  Send,
-  Bell,
   RefreshCw,
-  Smartphone,
   Calendar,
   Clock,
-  Layers,
-  CheckCircle2,
-  AlertTriangle,
-  Terminal,
   ShieldCheck,
   Globe,
-  Plus,
-  Trash2,
+  ChevronDown,
+  ChevronUp,
+  BadgeCheck,
 } from 'lucide-react';
 import bundledStateRaw from '../data/state.json';
 import bundledSourcesRaw from '../sources.json';
+
+export interface SourceStat {
+  name: string;
+  url: string;
+  status: 'ok' | 'partial' | 'failed';
+  via: string;
+  offersFound: number;
+  note?: string;
+}
 
 export interface CardOffer {
   id: string;
@@ -39,30 +41,37 @@ export interface CardOffer {
   terms?: string[];
   status?: string;
   sourceUrl: string;
+  sourceName?: string;
+  verifiedSources?: string[];
   scrapedAt: string;
 }
 
 export interface StateData {
   lastDigestDatePKT: string;
   source?: string;
+  sources?: string[];
+  sourceStats?: SourceStat[];
   categories?: string[];
   offers: CardOffer[];
   scrapedAt: string;
 }
 
 const parsedBundledState = bundledStateRaw as Partial<StateData>;
+const INITIAL_SOURCES: string[] = Array.isArray(bundledSourcesRaw) ? bundledSourcesRaw : [];
 
 const INITIAL_STATE_DATA: StateData = {
   lastDigestDatePKT: parsedBundledState.lastDigestDatePKT || '',
-  source: parsedBundledState.source || 'https://www.disco.pk/search?q=daraz',
+  source: parsedBundledState.source || 'Multi-Source (Disco.pk + KonsaCard)',
+  sources: Array.isArray(parsedBundledState.sources) ? parsedBundledState.sources : INITIAL_SOURCES,
+  sourceStats: Array.isArray(parsedBundledState.sourceStats)
+    ? (parsedBundledState.sourceStats as SourceStat[])
+    : [],
   categories: Array.isArray(parsedBundledState.categories)
     ? parsedBundledState.categories
-    : ['Daraz Card Discounts', 'Daraz Super Sunday'],
+    : ['Daraz Card Discounts', 'Daraz Mega Campaigns', 'Daraz Super Sunday', 'Daraz New User Offers'],
   offers: Array.isArray(parsedBundledState.offers) ? (parsedBundledState.offers as CardOffer[]) : [],
   scrapedAt: parsedBundledState.scrapedAt || new Date().toISOString(),
 };
-
-const INITIAL_SOURCES: string[] = Array.isArray(bundledSourcesRaw) ? bundledSourcesRaw : [];
 
 const GITHUB_RAW_STATE_URL =
   'https://raw.githubusercontent.com/rehanbabar17-art/daraz-card-offer-tracker/main/data/state.json';
@@ -131,74 +140,78 @@ function getNextOccurrenceInfo(validDays: string[], pktDateStr: string, todayInd
   };
 }
 
+function getOfferSources(offer: CardOffer): string[] {
+  if (Array.isArray(offer.verifiedSources) && offer.verifiedSources.length > 0) {
+    return offer.verifiedSources;
+  }
+  if (offer.sourceUrl.includes('konsacard.pk')) return ['KonsaCard'];
+  return ['Disco.pk'];
+}
+
+function getPrimarySourceLabel(offer: CardOffer): string {
+  if (offer.sourceUrl.includes('konsacard.pk')) return 'KonsaCard';
+  if (offer.sourceUrl.includes('disco.pk')) return 'Disco.pk';
+  return 'Source';
+}
+
 export function App() {
   const pktInfo = getCurrentPktInfo();
   const [stateData, setStateData] = useState<StateData>(INITIAL_STATE_DATA);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [runningScraper, setRunningScraper] = useState<boolean>(false);
+  const [runningSync, setRunningSync] = useState<boolean>(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [filterBank, setFilterBank] = useState<string>('ALL');
+  const [filterSource, setFilterSource] = useState<string>('ALL');
   const [selectedDayFilter, setSelectedDayFilter] = useState<number>(-1);
-  const [sources, setSources] = useState<string[]>(INITIAL_SOURCES);
+  const [expandedTerms, setExpandedTerms] = useState<Record<string, boolean>>({});
+  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchOffers();
-    fetchSources();
+    void syncRemoteIfNewer(false);
   }, []);
 
-  const fetchOffers = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`${GITHUB_RAW_STATE_URL}?t=${Date.now()}`);
-      if (res.ok) {
-        const remote = await res.json();
-        if (remote && Array.isArray(remote.offers)) {
-          setStateData({
-            lastDigestDatePKT: remote.lastDigestDatePKT || INITIAL_STATE_DATA.lastDigestDatePKT,
-            source: remote.source || INITIAL_STATE_DATA.source,
-            categories: Array.isArray(remote.categories) ? remote.categories : INITIAL_STATE_DATA.categories,
-            offers: remote.offers,
-            scrapedAt: remote.scrapedAt || INITIAL_STATE_DATA.scrapedAt,
-          });
-        }
-      }
-    } catch {
-      // Fallback to bundled state already loaded
-    } finally {
-      setLoading(false);
+  const syncRemoteIfNewer = async (manual: boolean) => {
+    if (manual) {
+      setRunningSync(true);
+      setFeedback(null);
     }
-  };
-
-  const fetchSources = async () => {
-    setSources(INITIAL_SOURCES);
-  };
-
-  const handleRunScraper = async () => {
-    setRunningScraper(true);
-    setFeedback(null);
     try {
       const res = await fetch(`${GITHUB_RAW_STATE_URL}?t=${Date.now()}`);
       if (res.ok) {
-        const remote = await res.json();
-        if (remote && Array.isArray(remote.offers)) {
+        const remote = (await res.json()) as Partial<StateData>;
+        const remoteTs = remote.scrapedAt ? Date.parse(remote.scrapedAt) : 0;
+        const localTs = stateData.scrapedAt ? Date.parse(stateData.scrapedAt) : 0;
+        const remoteHasOffers = Array.isArray(remote.offers) && remote.offers.length > 0;
+        const remoteIsNewer = remoteTs > localTs && (remote.offers?.length || 0) > 0;
+
+        if (remoteHasOffers && remoteIsNewer) {
           setStateData({
             lastDigestDatePKT: remote.lastDigestDatePKT || INITIAL_STATE_DATA.lastDigestDatePKT,
             source: remote.source || INITIAL_STATE_DATA.source,
+            sources: Array.isArray(remote.sources) && remote.sources.length > 0 ? remote.sources : INITIAL_SOURCES,
+            sourceStats: Array.isArray(remote.sourceStats) ? remote.sourceStats : INITIAL_STATE_DATA.sourceStats,
             categories: Array.isArray(remote.categories) ? remote.categories : INITIAL_STATE_DATA.categories,
-            offers: remote.offers,
+            offers: remote.offers as CardOffer[],
             scrapedAt: remote.scrapedAt || new Date().toISOString(),
           });
-          setFeedback(`Synced latest 100% live Daraz scan! Verified ${remote.offers.length} live offer(s).`);
+          if (manual) {
+            setFeedback(`Synced ${remote.offers!.length} live offer tier(s) from GitHub multi-source feed.`);
+          }
           return;
         }
       }
-      setFeedback(`Verified ${stateData.offers.length} live offer(s) from Daraz.pk.`);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setFeedback(`Synced local state (${stateData.offers.length} offers). Note: ${msg}`);
+      if (manual) {
+        setFeedback(`Showing latest verified multi-source snapshot (${stateData.offers.length} offer tiers).`);
+      }
+    } catch {
+      if (manual) {
+        setFeedback(`Using verified local snapshot (${stateData.offers.length} offer tiers).`);
+      }
     } finally {
-      setRunningScraper(false);
-      setTimeout(() => setFeedback(null), 8000);
+      if (manual) {
+        setRunningSync(false);
+        setTimeout(() => setFeedback(null), 6000);
+      }
     }
   };
 
@@ -211,19 +224,40 @@ export function App() {
     offersList.forEach((o) => {
       if (o.bankName) banks.add(o.bankName);
     });
-    return Array.from(banks);
+    return Array.from(banks).sort();
   }, [offersList]);
 
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
+  const bestDiscount = useMemo(() => {
+    return offersList.reduce((max, o) => Math.max(max, o.discountPercent || 0), 0);
+  }, [offersList]);
+
+  const crossVerifiedCount = useMemo(() => {
+    return offersList.filter((o) => getOfferSources(o).length > 1).length;
+  }, [offersList]);
+
+  const sourceNames = useMemo(() => {
+    const names = new Set<string>();
+    offersList.forEach((o) => getOfferSources(o).forEach((s) => names.add(s)));
+    return Array.from(names).sort();
+  }, [offersList]);
 
   const categoriesList = useMemo(() => {
-    return stateData.categories || ['Bank Vouchers', 'Wallet Vouchers', 'Choice Voucher', 'Voucher Max'];
-  }, [stateData.categories]);
+    const set = new Set<string>();
+    offersList.forEach((o) => {
+      if (o.category) set.add(o.category);
+    });
+    return Array.from(set);
+  }, [offersList]);
 
   const filteredOffers = useMemo(() => {
     return offersList.filter((offer) => {
       if (selectedCategory !== 'ALL' && offer.category !== selectedCategory) return false;
       if (filterBank !== 'ALL' && offer.bankName !== filterBank) return false;
+      if (filterSource !== 'ALL') {
+        const srcs = getOfferSources(offer);
+        if (filterSource === 'CROSS' && srcs.length < 2) return false;
+        if (filterSource !== 'CROSS' && !srcs.includes(filterSource)) return false;
+      }
       if (selectedDayFilter !== -1) {
         const targetDayName = WEEKDAY_NAMES[selectedDayFilter];
         const validDays = Array.isArray(offer.validDays) ? offer.validDays : [];
@@ -234,7 +268,7 @@ export function App() {
       }
       return true;
     });
-  }, [offersList, selectedCategory, filterBank, selectedDayFilter]);
+  }, [offersList, selectedCategory, filterBank, filterSource, selectedDayFilter]);
 
   const activeTodayOffers = useMemo(() => {
     const todayName = pktInfo.pktWeekday;
@@ -254,28 +288,30 @@ export function App() {
       .sort((a, b) => a.next.daysUntil - b.next.daysUntil);
   }, [offersList, pktInfo.pktDateStr, pktInfo.dayIndex]);
 
+  const sourcesToList = stateData.sources && stateData.sources.length > 0 ? stateData.sources : INITIAL_SOURCES;
+
   return (
     <div className="min-h-screen bg-[#F6F6F6] text-slate-800 pb-16 font-sans antialiased">
       {/* App Header */}
       <header className="bg-[#FF6000] text-white shadow-sm sticky top-0 z-30">
-        <div className="mx-auto max-w-xl px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-orange-200" />
-            <div>
-              <h1 className="text-base font-bold tracking-tight">Daraz Card Discounts (Disco.pk)</h1>
-              <p className="text-[10px] text-orange-100 font-medium">
-                Source: disco.pk/search?q=daraz · {pktInfo.pktWeekday} ({pktInfo.pktDateStr} PKT)
+        <div className="mx-auto max-w-xl px-4 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <CreditCard className="h-5 w-5 text-orange-200 shrink-0" />
+            <div className="min-w-0">
+              <h1 className="text-base font-bold tracking-tight truncate">DarazCardPulse</h1>
+              <p className="text-[10px] text-orange-100 font-medium truncate">
+                Multi-Source ({sourceNames.join(' + ') || 'Disco.pk + KonsaCard'}) · {pktInfo.pktWeekday} ({pktInfo.pktDateStr} PKT)
               </p>
             </div>
           </div>
 
           <button
-            onClick={handleRunScraper}
-            disabled={runningScraper}
-            className="flex items-center gap-1.5 text-xs bg-black/20 hover:bg-black/30 text-white px-3 py-1.5 rounded-full font-semibold transition-colors disabled:opacity-50"
+            onClick={() => void syncRemoteIfNewer(true)}
+            disabled={runningSync}
+            className="flex items-center gap-1.5 text-xs bg-black/20 hover:bg-black/30 text-white px-3 py-1.5 rounded-full font-semibold transition-colors disabled:opacity-50 shrink-0"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${runningScraper ? 'animate-spin' : ''}`} />
-            <span>{runningScraper ? 'Syncing...' : 'Sync Disco.pk'}</span>
+            <RefreshCw className={`h-3.5 w-3.5 ${runningSync ? 'animate-spin' : ''}`} />
+            <span>{runningSync ? 'Syncing...' : 'Sync Feed'}</span>
           </button>
         </div>
       </header>
@@ -288,10 +324,12 @@ export function App() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span className="text-emerald-400 font-semibold">Disco.pk Daraz Feed Only</span>
+            <span className="text-emerald-400 font-semibold">
+              {sourceNames.length} Live Sources · {uniqueBanks.length} Banks
+            </span>
           </div>
           <div className="text-[11px] text-slate-400">
-            Updated: {stateData.scrapedAt ? new Date(stateData.scrapedAt).toLocaleTimeString() : 'Not yet'}
+            Updated: {stateData.scrapedAt ? new Date(stateData.scrapedAt).toLocaleDateString() : '—'}
           </div>
         </div>
       </div>
@@ -307,24 +345,63 @@ export function App() {
 
       {/* Main Container */}
       <main className="mx-auto max-w-xl px-4 pt-4 space-y-4">
-        {/* Scrape Stats Card */}
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Vouchers</span>
+        {/* KPI Stats Grid */}
+        <div className="grid grid-cols-4 gap-2 text-center">
+          <div className="bg-white rounded-xl p-2.5 border border-slate-200 shadow-2xs">
+            <span className="text-[10px] uppercase font-bold text-slate-400 block">Deals</span>
             <span className="text-lg font-extrabold text-slate-900">{offersList.length}</span>
           </div>
-          <div className="bg-emerald-50/80 rounded-xl p-3 border border-emerald-200 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-emerald-700 block">Active Today</span>
+          <div className="bg-emerald-50/80 rounded-xl p-2.5 border border-emerald-200 shadow-2xs">
+            <span className="text-[10px] uppercase font-bold text-emerald-700 block">Today</span>
             <span className="text-lg font-extrabold text-emerald-700">{activeTodayOffers.length}</span>
           </div>
-          <div className="bg-blue-50/80 rounded-xl p-3 border border-blue-200 shadow-2xs">
-            <span className="text-[10px] uppercase font-bold text-blue-700 block">Categories</span>
-            <span className="text-lg font-extrabold text-blue-700">{categoriesList.length}</span>
+          <div className="bg-blue-50/80 rounded-xl p-2.5 border border-blue-200 shadow-2xs">
+            <span className="text-[10px] uppercase font-bold text-blue-700 block">Banks</span>
+            <span className="text-lg font-extrabold text-blue-700">{uniqueBanks.length}</span>
+          </div>
+          <div className="bg-orange-50/90 rounded-xl p-2.5 border border-orange-200 shadow-2xs">
+            <span className="text-[10px] uppercase font-bold text-orange-700 block">Top Off</span>
+            <span className="text-lg font-extrabold text-[#FF6000]">{bestDiscount}%</span>
           </div>
         </div>
 
-        {/* Category Selector Tabs */}
+        {/* Live Source Breakdown */}
+        {Array.isArray(stateData.sourceStats) && stateData.sourceStats.length > 0 && (
+          <div className="grid grid-cols-2 gap-2">
+            {stateData.sourceStats.map((stat) => (
+              <a
+                key={stat.name}
+                href={stat.url}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-white rounded-xl px-3 py-2.5 border border-slate-200 hover:border-[#FF6000]/50 transition-colors flex items-center justify-between gap-2 shadow-2xs"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`h-2 w-2 rounded-full shrink-0 ${
+                        stat.status === 'ok'
+                          ? 'bg-emerald-500'
+                          : stat.status === 'partial'
+                          ? 'bg-amber-500'
+                          : 'bg-rose-500'
+                      }`}
+                    />
+                    <span className="text-xs font-extrabold text-slate-900 truncate">{stat.name}</span>
+                  </div>
+                  <p className="text-[10px] text-slate-500 truncate mt-0.5">
+                    {stat.offersFound} tier(s){stat.note ? ` · ${stat.note}` : ''}
+                  </p>
+                </div>
+                <ExternalLink className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              </a>
+            ))}
+          </div>
+        )}
+
+        {/* Filters */}
         <div className="space-y-2">
+          {/* Category Row */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
             <button
               onClick={() => setSelectedCategory('ALL')}
@@ -334,7 +411,7 @@ export function App() {
                   : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
               }`}
             >
-              All Categories ({offersList.length})
+              All ({offersList.length})
             </button>
             {categoriesList.map((cat) => (
               <button
@@ -346,27 +423,68 @@ export function App() {
                     : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
                 }`}
               >
-                {cat}
+                {cat.replace('Daraz ', '')}
               </button>
             ))}
           </div>
 
+          {/* Source Filter Row */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
+            <button
+              onClick={() => setFilterSource('ALL')}
+              className={`shrink-0 rounded-lg px-2.5 py-1 font-semibold text-[11px] transition-all ${
+                filterSource === 'ALL'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white text-slate-600 border border-slate-200'
+              }`}
+            >
+              All Sources
+            </button>
+            {crossVerifiedCount > 0 && (
+              <button
+                onClick={() => setFilterSource('CROSS')}
+                className={`shrink-0 rounded-lg px-2.5 py-1 font-semibold text-[11px] transition-all flex items-center gap-1 ${
+                  filterSource === 'CROSS'
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                }`}
+              >
+                <BadgeCheck className="h-3 w-3" />
+                <span>Cross-Verified ({crossVerifiedCount})</span>
+              </button>
+            )}
+            {sourceNames.map((name) => (
+              <button
+                key={name}
+                onClick={() => setFilterSource(name)}
+                className={`shrink-0 rounded-lg px-2.5 py-1 font-semibold text-[11px] transition-all ${
+                  filterSource === name
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-white text-slate-600 border border-slate-200'
+                }`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+
+          {/* Bank Filter Row */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
             <button
               onClick={() => setFilterBank('ALL')}
-              className={`shrink-0 rounded-full px-2.5 py-0.5 font-semibold text-[11px] transition-all ${
+              className={`shrink-0 rounded-lg px-2.5 py-0.5 font-semibold text-[11px] transition-all ${
                 filterBank === 'ALL'
                   ? 'bg-slate-700 text-white'
                   : 'bg-white text-slate-600 border border-slate-200'
               }`}
             >
-              All Providers ({offersList.length})
+              All Banks ({uniqueBanks.length})
             </button>
             {uniqueBanks.map((bank) => (
               <button
                 key={bank}
                 onClick={() => setFilterBank(bank)}
-                className={`shrink-0 rounded-full px-2.5 py-0.5 font-semibold text-[11px] transition-all ${
+                className={`shrink-0 rounded-lg px-2.5 py-0.5 font-semibold text-[11px] transition-all ${
                   filterBank === bank
                     ? 'bg-slate-700 text-white'
                     : 'bg-white text-slate-600 border border-slate-200'
@@ -377,6 +495,7 @@ export function App() {
             ))}
           </div>
 
+          {/* Day Filter Bar */}
           <div className="bg-white rounded-xl p-2 border border-slate-200 shadow-2xs flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
             <button
               onClick={() => setSelectedDayFilter(-1)}
@@ -409,7 +528,7 @@ export function App() {
           </div>
         </div>
 
-        {/* Upcoming Weekly Card Days (Dynamic PKT Calendar) */}
+        {/* Upcoming Weekly Card Days */}
         {upcomingWeeklySchedule.length > 0 && (
           <div className="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 space-y-2 shadow-2xs">
             <div className="flex items-center justify-between">
@@ -420,18 +539,18 @@ export function App() {
               <span className="text-[10px] font-semibold text-amber-700">Replenish 00:00 PKT</span>
             </div>
             <div className="grid gap-1.5">
-              {upcomingWeeklySchedule.map(({ offer, next }) => (
+              {upcomingWeeklySchedule.slice(0, 6).map(({ offer, next }) => (
                 <div
                   key={`upcoming-${offer.id}`}
                   className="bg-white/90 border border-amber-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs"
                 >
-                  <div>
+                  <div className="min-w-0 truncate">
                     <span className="font-bold text-slate-900">{offer.bankName}</span>
                     <span className="text-amber-800 font-semibold ml-1.5">
-                      {offer.discountDisplay || `${offer.discountPercent}% OFF`}
+                      {offer.discountPercent}% OFF
                     </span>
                     {offer.maxCapPkr > 0 && (
-                      <span className="text-[11px] text-slate-500 ml-1.5">
+                      <span className="text-[11px] text-slate-500 ml-1">
                         (Cap Rs. {offer.maxCapPkr.toLocaleString()})
                       </span>
                     )}
@@ -445,21 +564,29 @@ export function App() {
           </div>
         )}
 
-        {/* List of Verified Scraped Offers */}
+        {/* List of Verified Offers */}
         <div className="space-y-3">
           {filteredOffers.length === 0 && (
             <div className="bg-white rounded-2xl p-6 border border-slate-200 text-center space-y-1.5 shadow-2xs">
               <ShieldCheck className="h-6 w-6 text-slate-400 mx-auto" />
-              <p className="text-sm font-bold text-slate-700">No live offers active for this filter right now</p>
+              <p className="text-sm font-bold text-slate-700">No offers match your current filters</p>
               <p className="text-xs text-slate-500">
-                Only 100% live offers currently shown on Daraz.pk Homepage &amp; Voucher Center are displayed — expired or hardcoded promos are excluded.
+                Try clearing a bank, source, or day filter to view all verified multi-source Daraz offers.
               </p>
             </div>
           )}
+
           {filteredOffers.map((offer) => {
             const validDays = Array.isArray(offer.validDays) ? offer.validDays : [];
             const nextInfo = getNextOccurrenceInfo(validDays, pktInfo.pktDateStr, pktInfo.dayIndex);
             const isToday = nextInfo.isToday;
+            const offerSources = getOfferSources(offer);
+            const isCrossVerified = offerSources.length > 1;
+            const cards = Array.isArray(offer.eligibleCards) ? offer.eligibleCards : [];
+            const showAllCards = Boolean(expandedCards[offer.id]);
+            const visibleCards = showAllCards ? cards : cards.slice(0, 4);
+            const hasTerms = Array.isArray(offer.terms) && offer.terms.length > 0;
+            const showTerms = Boolean(expandedTerms[offer.id]);
 
             return (
               <div
@@ -469,38 +596,35 @@ export function App() {
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1">
+                  <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
-                        {offer.category || 'Voucher'}
-                      </span>
                       <span className="text-sm font-extrabold text-slate-900">{offer.bankName}</span>
-                      {offer.status && (
-                        <span
-                          className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
-                            offer.status.includes('Active') || offer.status.includes('Live') || offer.status.includes('Collectible')
-                              ? 'bg-emerald-500 text-white'
-                              : offer.status.includes('Ran Out')
-                              ? 'bg-rose-500 text-white'
-                              : 'bg-amber-500 text-white'
-                          }`}
-                        >
-                          {offer.status}
+                      <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                        {(offer.category || 'Card Discount').replace('Daraz ', '')}
+                      </span>
+                      {isCrossVerified ? (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 inline-flex items-center gap-0.5">
+                          <BadgeCheck className="h-3 w-3" />
+                          <span>{offerSources.join(' + ')}</span>
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">
+                          {offerSources[0]}
                         </span>
                       )}
                     </div>
 
                     <div className="text-sm font-extrabold text-[#FF6000] flex items-center gap-1">
-                      <Tag className="h-4 w-4" />
+                      <Tag className="h-4 w-4 shrink-0" />
                       <span>
                         {offer.discountDisplay || `${offer.discountPercent}% OFF`}
-                        {offer.maxCapPkr > 0 && !String(offer.discountDisplay || '').includes('Cap') && !String(offer.discountDisplay || '').includes('Flat')
-                          ? ` (Cap PKR ${offer.maxCapPkr.toLocaleString()})`
-                          : ''}
                       </span>
                     </div>
+
                     {offer.title && (
-                      <p className="text-xs font-semibold text-slate-700">{offer.title}</p>
+                      <p className="text-xs font-medium text-slate-700 leading-snug">
+                        {offer.title.split(' — ')[0]}
+                      </p>
                     )}
                   </div>
 
@@ -510,14 +634,15 @@ export function App() {
                     rel="noreferrer"
                     className="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg flex items-center gap-1 shrink-0"
                   >
-                    <span>Disco.pk</span>
+                    <span>{getPrimarySourceLabel(offer)}</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
 
-                {Array.isArray(offer.eligibleCards) && offer.eligibleCards.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {offer.eligibleCards.map((card) => (
+                {/* Eligible Cards */}
+                {cards.length > 0 && (
+                  <div className="flex flex-wrap gap-1 items-center">
+                    {visibleCards.map((card) => (
                       <span
                         key={card}
                         className="text-[10px] font-semibold bg-orange-50 text-orange-900 border border-orange-200 px-2 py-0.5 rounded-md"
@@ -525,47 +650,75 @@ export function App() {
                         {card}
                       </span>
                     ))}
+                    {cards.length > 4 && (
+                      <button
+                        onClick={() =>
+                          setExpandedCards((prev) => ({ ...prev, [offer.id]: !prev[offer.id] }))
+                        }
+                        className="text-[10px] font-bold text-slate-600 hover:text-slate-900 underline px-1"
+                      >
+                        {showAllCards ? 'Show less' : `+${cards.length - 4} more`}
+                      </button>
+                    )}
                   </div>
                 )}
 
+                {/* Spend / Cap / Validity */}
                 <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl">
                   <div>
                     <span className="text-[10px] text-slate-400 font-medium block">Min Spend / Cap</span>
                     <span className="font-bold text-slate-800">
-                      {offer.minSpendPkr > 0 ? `Min PKR ${offer.minSpendPkr.toLocaleString()}` : 'No Min Spend'}
+                      {offer.minSpendPkr > 0 ? `Min PKR ${offer.minSpendPkr.toLocaleString()}` : 'Check App MOV'}
                       {offer.maxCapPkr > 0 ? ` · Cap PKR ${offer.maxCapPkr.toLocaleString()}` : ''}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 font-medium block">Validity Window</span>
+                    <span className="text-[10px] text-slate-400 font-medium block">Validity / Updated</span>
                     <span className="font-bold text-slate-800">{offer.validityDates}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
-                  <div className="flex items-center gap-1">
-                    <Calendar className="h-3 w-3 text-slate-400" />
-                    <span className={isToday ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}>
+                {/* Footer row + Terms toggle */}
+                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 gap-2">
+                  <div className="flex items-center gap-1 min-w-0">
+                    <Calendar className="h-3 w-3 text-slate-400 shrink-0" />
+                    <span className={`truncate ${isToday ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}`}>
                       {nextInfo.label}
                     </span>
                   </div>
-                  <div className="text-[10px] font-mono text-slate-400">
-                    Scraped: {new Date(offer.scrapedAt).toLocaleTimeString()}
-                  </div>
+                  {hasTerms && (
+                    <button
+                      onClick={() =>
+                        setExpandedTerms((prev) => ({ ...prev, [offer.id]: !prev[offer.id] }))
+                      }
+                      className="text-[11px] font-semibold text-slate-600 hover:text-[#FF6000] inline-flex items-center gap-0.5 shrink-0"
+                    >
+                      <span>Terms</span>
+                      {showTerms ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                    </button>
+                  )}
                 </div>
+
+                {showTerms && hasTerms && (
+                  <ul className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-[11px] text-slate-600 list-disc pl-6">
+                    {offer.terms!.slice(0, 8).map((term, idx) => (
+                      <li key={idx}>{term}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             );
           })}
         </div>
 
-        {/* Seed Sources Card */}
+        {/* Discovery Sources Card */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200 space-y-2">
           <div className="flex items-center gap-1.5">
             <Globe className="h-4 w-4 text-[#FF6000]" />
-            <h3 className="text-xs font-bold text-slate-900">Seed Discovery Hub URLs</h3>
+            <h3 className="text-xs font-bold text-slate-900">Verified Discovery Sources</h3>
           </div>
           <div className="space-y-1 text-xs">
-            {sources.map((src) => (
+            {sourcesToList.map((src) => (
               <a
                 key={src}
                 href={src}

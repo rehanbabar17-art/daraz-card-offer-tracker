@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Read Daraz in-app Voucher Center and product voucher cards from the native Android app with Appium.
+"""Read Daraz in-app Voucher Center, Bank/Payment Offers, and product voucher cards
+from the native Daraz Android app running inside the Android Emulator via Appium.
 
-Never stores user credentials or full raw UI trees. Records visible voucher text
-nodes and non-PII emulator screenshots of the logged-out native app.
+Records extracted voucher texts, bank/wallet matches, diagnostic activity/logcat info,
+and non-PII emulator screenshots.
 """
+
 from __future__ import annotations
 
 import json
@@ -35,6 +37,11 @@ VOUCHER_CENTER_URL = (
     "?hybrid=1&data_prefetch=true&prefetch_replace=1&at_iframe=1"
     "&wh_pid=/lazada/channel/pk/voucher/center"
 )
+VOUCHER_SCHEME_URLS = [
+    "daraz://voucher",
+    "daraz://discount",
+    VOUCHER_CENTER_URL,
+]
 
 PAYMENT_KEYWORDS = (
     "easypaisa",
@@ -66,7 +73,7 @@ PAYMENT_KEYWORDS = (
 )
 
 VOUCHER_LINE_RE = re.compile(
-    r"(\d{1,2}\s*%\s*off|rs\.?\s*[0-9,]+\s*off|min\.?\s*spend|capped|cap\s*rs|collect|voucher|"
+    r"(\d{1,2}\s*%\s*off|rs\.?\s*[0-9,]+\s*off|pkr\s*[0-9,]+|min\.?\s*spend|capped|cap\s*rs|collect|voucher|"
     r"easypaisa|jazzcash|sadapay|nayapay|zindigi|hbl|meezan|mcb|ubl|alfalah|unionpay|visa|mastercard|bank|wallet)",
     re.I,
 )
@@ -87,6 +94,39 @@ def save_screenshot(driver: webdriver.Remote, filename: str) -> None:
     try:
         ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
         driver.save_screenshot(str(ARTIFACTS_DIR / filename))
+    except Exception:
+        pass
+
+
+def adb_resumed_activity() -> str:
+    res = subprocess.run(
+        ["adb", "shell", "dumpsys", "activity", "activities"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    for line in res.stdout.splitlines():
+        if "mResumedActivity" in line or "ResumedActivity" in line:
+            return line.strip()
+    return ""
+
+
+def save_logcat_snippet(filename: str) -> None:
+    try:
+        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+        res = subprocess.run(
+            ["adb", "logcat", "-d", "-v", "time"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        interesting = [
+            ln for ln in res.stdout.splitlines()
+            if re.search(r"daraz|windvane|wvuc|chromium|androidruntime|fatal|access denied|ssl|sec|mtop|alibab", ln, re.I)
+        ]
+        (ARTIFACTS_DIR / filename).write_text("\n".join(interesting[-300:]) + "\n", encoding="utf-8")
     except Exception:
         pass
 
@@ -117,7 +157,6 @@ def adb_package_installed(package: str) -> bool:
 
 
 def tap_matching_text(driver: webdriver.Remote, patterns: list[str]) -> str | None:
-    """Tap the first visible clickable/text element whose text or content-desc matches any pattern."""
     for pat in patterns:
         try:
             el = driver.find_element(
@@ -141,44 +180,64 @@ def tap_matching_text(driver: webdriver.Remote, patterns: list[str]) -> str | No
     return None
 
 
+def ensure_daraz_foreground(driver: webdriver.Remote) -> None:
+    try:
+        curr = driver.current_package
+    except Exception:
+        curr = ""
+    if curr != APP_PACKAGE:
+        print(f"  [fg] current_package={curr!r} != {APP_PACKAGE}; launching via monkey", flush=True)
+        subprocess.run(
+            ["adb", "shell", "monkey", "-p", APP_PACKAGE, "-c", "android.intent.category.LAUNCHER", "1"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        time.sleep(8)
+
+
 def dismiss_initial_onboarding(driver: webdriver.Remote) -> None:
-    """Handle first-launch country selector, language, permissions, and promo popups."""
-    time.sleep(8)
-    for step in range(6):
+    time.sleep(10)
+    for step in range(8):
+        ensure_daraz_foreground(driver)
         nodes = page_text_nodes(driver)
-        joined = " | ".join(nodes[:20]).lower()
-        print(f"  [onboarding step {step + 1}] visible={nodes[:8]}", flush=True)
+        joined = " | ".join(nodes[:25]).lower()
+        print(f"  [onboarding step {step + 1}] act={adb_resumed_activity()} visible={nodes[:10]}", flush=True)
+
+        if "access denied" in joined:
+            save_screenshot(driver, f"onboarding-access-denied-{step + 1}.png")
 
         # Country / language onboarding on fresh install
-        if "pakistan" in joined and ("select" in joined or "country" in joined or "language" in joined or "english" in joined):
-            tapped = tap_matching_text(driver, [r"^Pakistan$", r"^English$", r"^Continue$", r"^Done$", r"^Start$"])
+        if "pakistan" in joined:
+            tapped = tap_matching_text(driver, [r"^Pakistan$", r"Pakistan"])
             if tapped:
-                print(f"    tapped onboarding: {tapped}", flush=True)
+                print(f"    selected country: {tapped}", flush=True)
                 time.sleep(3)
-                continue
 
-        # Android runtime permission dialogs or first-run dismiss buttons
         tapped = tap_matching_text(
             driver,
             [
+                r"^English$",
+                r"^Continue$",
+                r"^Done$",
+                r"^Start$",
                 r"^While using the app$",
                 r"^Allow$",
                 r"^SKIP$",
                 r"^Skip$",
                 r"^Not now$",
                 r"^Later$",
-                r"^Continue$",
                 r"^Got it$",
                 r"^Close$",
             ],
         )
         if tapped:
-            print(f"    dismissed dialog: {tapped}", flush=True)
+            print(f"    tapped dialog: {tapped}", flush=True)
             time.sleep(3)
             continue
 
-        # If Home screen looks loaded, stop dismissing
-        if any(k in joined for k in ("voucher", "search", "categories", "cart", "account", "flash sale")):
+        if any(k in joined for k in ("voucher", "search", "categories", "cart", "account", "flash sale", "for you")):
             break
         time.sleep(2)
 
@@ -200,31 +259,43 @@ def scroll_down(driver: webdriver.Remote, percent: float = 0.65) -> None:
 
 
 def scan_voucher_center(driver: webdriver.Remote) -> dict[str, Any]:
-    """Open Daraz's native in-app Voucher Center and extract all visible voucher & payment texts."""
-    opened_via = "deeplink"
-    try:
-        driver.execute_script(
-            "mobile: deepLink",
-            {"url": VOUCHER_CENTER_URL, "package": APP_PACKAGE, "waitForLaunch": True},
-        )
-    except Exception as exc:
-        print(f"  [vc] deepLink warning: {exc}", flush=True)
-
-    time.sleep(10)
-    # Dismiss any overlay/permission if one appeared after deepLink
-    tap_matching_text(driver, [r"^Allow$", r"^Skip$", r"^Not now$", r"^Close$"])
-    time.sleep(2)
-
-    initial_nodes = page_text_nodes(driver)
-    joined_init = " ".join(initial_nodes).lower()
-    if "voucher" not in joined_init and "collect" not in joined_init:
-        # Fallback: try tapping the Voucher tile on Home screen
-        tapped = tap_matching_text(driver, [r"Voucher", r"Vouchers", r"Collect"])
-        if tapped:
-            opened_via = f"home-tap:{tapped}"
-            time.sleep(8)
-
+    opened_via = "native-home"
     all_nodes: list[str] = []
+
+    # 1) Try native UI navigation from Daraz home screen first
+    ensure_daraz_foreground(driver)
+    home_nodes = page_text_nodes(driver)
+    print(f"  [home] visible={home_nodes[:20]}", flush=True)
+
+    tapped = tap_matching_text(driver, [r"Voucher", r"Vouchers", r"Bank Discount", r"Payment", r"Deals"])
+    if tapped:
+        opened_via = f"home-tap:{tapped}"
+        time.sleep(8)
+        home_nodes = page_text_nodes(driver)
+
+    # 2) If native tap didn't expose vouchers, try deep links cleanly
+    joined_now = " ".join(home_nodes).lower()
+    if "access denied" in joined_now or ("collect" not in joined_now and "voucher" not in joined_now):
+        for dl in VOUCHER_SCHEME_URLS:
+            try:
+                subprocess.run(
+                    ["adb", "shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", dl, APP_PACKAGE],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                )
+                time.sleep(8)
+                tap_matching_text(driver, [r"^Allow$", r"^Skip$", r"^Not now$", r"^Close$"])
+                probe = page_text_nodes(driver)
+                probe_low = " ".join(probe).lower()
+                print(f"  [deeplink {dl[:40]}] nodes={len(probe)} sample={probe[:8]}", flush=True)
+                if probe and "access denied" not in probe_low and ("voucher" in probe_low or "collect" in probe_low or "off" in probe_low):
+                    opened_via = f"deeplink:{dl.split('?')[0]}"
+                    break
+            except Exception as exc:
+                print(f"  [deeplink err] {dl}: {exc}", flush=True)
+
     for step in range(6):
         nodes = page_text_nodes(driver)
         for n in nodes:
@@ -240,17 +311,15 @@ def scan_voucher_center(driver: webdriver.Remote) -> dict[str, Any]:
 
     voucher_lines = [n for n in all_nodes if VOUCHER_LINE_RE.search(n)]
     payment_hits = sorted({kw for kw in PAYMENT_KEYWORDS if any(kw in n.lower() for n in all_nodes)})
-    status = "ok" if voucher_lines else "unavailable"
+    blocked_access = any("access denied" in n.lower() for n in all_nodes)
+    status = "ok" if voucher_lines else ("blocked" if blocked_access else "unavailable")
 
     print(
         f"[voucher-center] status={status} via={opened_via} totalNodes={len(all_nodes)} "
         f"voucherLines={len(voucher_lines)} paymentHits={payment_hits}",
         flush=True,
     )
-    if voucher_lines:
-        print("  [voucher-center sample]", voucher_lines[:25], flush=True)
-    else:
-        print("  [voucher-center visible]", all_nodes[:25], flush=True)
+    print(f"  [voucher-center sample] {(voucher_lines or all_nodes)[:25]}", flush=True)
 
     return {
         "sourceUrl": VOUCHER_CENTER_URL,
@@ -264,15 +333,17 @@ def scan_voucher_center(driver: webdriver.Remote) -> dict[str, Any]:
 
 
 def extract_product_voucher_text(driver: webdriver.Remote, product_url: str, idx: int) -> dict[str, Any]:
-    driver.execute_script(
-        "mobile: deepLink",
-        {"url": product_url, "package": APP_PACKAGE, "waitForLaunch": True},
+    subprocess.run(
+        ["adb", "shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", product_url, APP_PACKAGE],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=15,
     )
     time.sleep(10)
-
     voucher_nodes: list[str] = []
     all_nodes: list[str] = []
-    for step in range(10):
+    for step in range(8):
         all_nodes = page_text_nodes(driver)
         if step == 0:
             save_screenshot(driver, f"emulator-product-{idx}.png")
@@ -295,13 +366,14 @@ def extract_product_voucher_text(driver: webdriver.Remote, product_url: str, idx
                 break
         try:
             scroll_down(driver, percent=0.65)
-            time.sleep(1)
+            time.sleep(1.2)
         except Exception:
             break
 
     item_id = re.search(r"-i(\d{5,})", product_url)
     sku_id = re.search(r"-s(\d{5,})", product_url)
-    status = "ok" if voucher_nodes and len(voucher_nodes) > 1 else "unavailable"
+    blocked = any("access denied" in n.lower() for n in all_nodes)
+    status = "ok" if voucher_nodes and len(voucher_nodes) > 1 else ("blocked" if blocked else "unavailable")
     return {
         "sourceUrl": product_url,
         "itemId": item_id.group(1) if item_id else None,
@@ -309,7 +381,8 @@ def extract_product_voucher_text(driver: webdriver.Remote, product_url: str, idx
         "checkedAt": now_iso(),
         "status": status,
         "voucherText": voucher_nodes,
-        "note": None if status == "ok" else "The app did not expose a visible Vouchers section for this product.",
+        "visibleSample": all_nodes[:20] if status != "ok" else [],
+        "note": None if status == "ok" else ("Blocked (Access denied) inside Daraz app on datacenter IP." if blocked else "The app did not expose a visible Vouchers section for this product."),
     }
 
 
@@ -321,7 +394,6 @@ def notify_if_changed(
     topic = os.getenv("NTFY_TOPIC", "").strip()
     if not topic:
         return
-
     messages: list[str] = []
     prev_vc_hits = (previous or {}).get("voucherCenter", {}).get("paymentKeywordsFound", [])
     curr_vc_hits = vc_result.get("paymentKeywordsFound", [])
@@ -332,15 +404,12 @@ def notify_if_changed(
             + ")\n"
             + "\n".join(vc_result.get("voucherLines", [])[:15])
         )
-
     prior = {p.get("sourceUrl"): p.get("voucherText") for p in (previous or {}).get("products", [])}
     changed_products = [p for p in product_results if p["status"] == "ok" and prior.get(p["sourceUrl"]) != p["voucherText"]]
     for p in changed_products:
         messages.append(f"Daraz product vouchers\n{p['sourceUrl']}\n" + "\n".join(p["voucherText"]))
-
     if not messages:
         return
-
     server = os.getenv("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
     request = urllib.request.Request(
         f"{server}/{topic}",
@@ -375,6 +444,7 @@ def main() -> int:
     driver: webdriver.Remote | None = None
     vc_result: dict[str, Any] = {"status": "error", "paymentKeywordsFound": [], "voucherLines": []}
     results: list[dict[str, Any]] = []
+
     try:
         if not adb_package_installed(APP_PACKAGE):
             raise RuntimeError("Daraz is not installed; run scripts/install_daraz_xapk.py first.")
@@ -383,16 +453,17 @@ def main() -> int:
         dismiss_initial_onboarding(driver)
         save_screenshot(driver, "emulator-home.png")
 
-        # 1) Scan Daraz native in-app Voucher Center
         vc_result = scan_voucher_center(driver)
 
-        # 2) Scan any configured product URLs
         for idx, product in enumerate(products, 1):
             try:
                 result = extract_product_voucher_text(driver, product["url"], idx)
                 result["name"] = product.get("name") or product["url"]
                 results.append(result)
-                print(f"[{result['status']}] {result['name']}: {len(result['voucherText'])} visible voucher text item(s)", flush=True)
+                print(
+                    f"[{result['status']}] {result['name']}: {len(result['voucherText'])} visible voucher text item(s)",
+                    flush=True,
+                )
             except Exception as error:
                 results.append(
                     {
@@ -407,8 +478,10 @@ def main() -> int:
                 print(f"[error] {product.get('name') or product['url']}: {type(error).__name__}: {error}", flush=True)
     except Exception as error:
         print(f"Appium/emulator scan failed: {type(error).__name__}: {error}", flush=True)
+        save_logcat_snippet("emulator-logcat.txt")
         return 1
     finally:
+        save_logcat_snippet("emulator-logcat.txt")
         if driver is not None:
             try:
                 driver.quit()

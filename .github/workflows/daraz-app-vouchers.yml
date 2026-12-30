@@ -45,7 +45,15 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash scripts/run_emulator_scan.sh
 
-      - name: Upload Emulator Screenshots
+      - name: Print Emulator Logcat Diagnostics
+        if: always()
+        run: |
+          if [ -f artifacts/emulator-logcat.txt ]; then
+            echo "=== Emulator Logcat (last 60 matching lines) ==="
+            tail -n 60 artifacts/emulator-logcat.txt
+          fi
+
+      - name: Upload Emulator Screenshots & Logs
         if: always()
         uses: actions/upload-artifact@v4
         with:

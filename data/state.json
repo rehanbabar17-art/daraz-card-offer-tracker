@@ -1,20 +1,47 @@
 {
-  "lastDigestDatePKT": "2026-12-30",
-  "source": "https://www.disco.pk/search?q=daraz",
+  "lastDigestDatePKT": "2026-12-20",
+  "source": "Multi-Source (Disco.pk + KonsaCard)",
+  "sources": [
+    "https://www.disco.pk/search?q=daraz",
+    "https://www.disco.pk/merchant/daraz",
+    "https://www.disco.pk/merchant/daraz-super-sunday",
+    "https://www.disco.pk/sitemap.xml",
+    "https://konsacard.pk/deals/e-stores/daraz/"
+  ],
+  "sourceStats": [
+    {
+      "name": "Disco.pk",
+      "url": "https://www.disco.pk/merchant/daraz",
+      "status": "ok",
+      "via": "direct",
+      "offersFound": 8,
+      "note": "11/11 pages scanned"
+    },
+    {
+      "name": "KonsaCard",
+      "url": "https://konsacard.pk/deals/e-stores/daraz/",
+      "status": "ok",
+      "via": "direct",
+      "offersFound": 13,
+      "note": "Updated 08/12/2026"
+    }
+  ],
   "categories": [
     "Daraz Card Discounts",
+    "Daraz New User Offers",
+    "Daraz Mega Campaigns",
     "Daraz Super Sunday"
   ],
   "offers": [
     {
-      "id": "disco-alliedbank-30pct-friday,thursday",
+      "id": "disco-alliedbank-30pct-friday,thursday-weekly",
       "category": "Daraz Card Discounts",
       "title": "30% off on Every Thursday & Friday (Weekly Campaign) — Visa Infinite Debit Card, Visa Premium Debit Card",
       "bankName": "Allied Bank",
-      "discountDisplay": "30% OFF",
+      "discountDisplay": "30% OFF (Cap PKR 3,000)",
       "discountPercent": 30,
       "minSpendPkr": 1000,
-      "maxCapPkr": 0,
+      "maxCapPkr": 3000,
       "validDays": [
         "Thursday",
         "Friday"
@@ -42,43 +69,352 @@
         "The Merchants / Alliance Partners reserve the right to refuse or cancel discount for any unforeseen reason or circumstances including but not limited to misuse of discount / multiple transaction on a single card at any given time.",
         "For any further information, please call Helpline at: 042-111-225-225."
       ],
-      "status": "Active on Disco.pk",
+      "status": "Active",
       "sourceUrl": "https://www.disco.pk/discount/allied-daraz-17916172",
-      "scrapedAt": "2026-12-30T11:00:52.309Z"
+      "sourceName": "Disco.pk",
+      "verifiedSources": [
+        "Disco.pk"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
     },
     {
-      "id": "disco-mcb-15pct-friday,saturday,sunday",
+      "id": "kc-hbl-20pct-everyday-weekly",
       "category": "Daraz Card Discounts",
-      "title": "15% off on Every Friday, Saturday & Sunday — Visa Signature Debit Card",
+      "title": "20% off — HBL UnionPay Classic DebitCard, HBL UnionPay Gold DebitCard, HBL UPI & PayPak Co-Badge DebitCard",
+      "bankName": "HBL",
+      "discountDisplay": "20% OFF (Cap PKR 1,500)",
+      "discountPercent": 20,
+      "minSpendPkr": 0,
+      "maxCapPkr": 1500,
+      "validDays": [
+        "Everyday"
+      ],
+      "validityDates": "Updated 08/12/2026",
+      "eligibleCards": [
+        "HBL UnionPay Classic DebitCard",
+        "HBL UnionPay Gold DebitCard",
+        "HBL UPI & PayPak Co-Badge DebitCard"
+      ],
+      "terms": [
+        "Eligible card types: Debit.",
+        "Maximum discount cap: PKR 1,500.",
+        "Active on: Everyday.",
+        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "sourceName": "KonsaCard",
+      "verifiedSources": [
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "kc-hblislamic-20pct-everyday-weekly",
+      "category": "Daraz Card Discounts",
+      "title": "20% off — HBL Islamic UnionPay Classic DebitCard, HBL Islamic UnionPay Gold DebitCard, HBL Islamic UPI & PayPak Co-Badge DebitCard",
+      "bankName": "HBL Islamic",
+      "discountDisplay": "20% OFF (Cap PKR 1,500)",
+      "discountPercent": 20,
+      "minSpendPkr": 0,
+      "maxCapPkr": 1500,
+      "validDays": [
+        "Everyday"
+      ],
+      "validityDates": "Updated 08/12/2026",
+      "eligibleCards": [
+        "HBL Islamic UnionPay Classic DebitCard",
+        "HBL Islamic UnionPay Gold DebitCard",
+        "HBL Islamic UPI & PayPak Co-Badge DebitCard"
+      ],
+      "terms": [
+        "Eligible card types: Debit.",
+        "Maximum discount cap: PKR 1,500.",
+        "Active on: Everyday.",
+        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "sourceName": "KonsaCard",
+      "verifiedSources": [
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "kc-mcbislamic-20pct-everyday-newuser",
+      "category": "Daraz New User Offers",
+      "title": "20% off on New User — UnionPay Platinum Debit Card, UnionPay Qadar Classic Debit Card, UnionPay Qadar Gold Debit Card",
+      "bankName": "MCB Islamic",
+      "discountDisplay": "20% OFF (Cap PKR 1,500)",
+      "discountPercent": 20,
+      "minSpendPkr": 0,
+      "maxCapPkr": 1500,
+      "validDays": [
+        "Everyday"
+      ],
+      "validityDates": "Updated 08/12/2026",
+      "eligibleCards": [
+        "UnionPay Platinum Debit Card",
+        "UnionPay Qadar Classic Debit Card",
+        "UnionPay Qadar Gold Debit Card"
+      ],
+      "terms": [
+        "Eligible card types: Debit.",
+        "Maximum discount cap: PKR 1,500.",
+        "Active on: Everyday.",
+        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "sourceName": "KonsaCard",
+      "verifiedSources": [
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "disco-mcb-15pct-everyday-1212",
+      "category": "Daraz Mega Campaigns",
+      "title": "15% off (12.12 Daraz Campaign) — Visa Signature Debit Card",
       "bankName": "MCB",
       "discountDisplay": "15% OFF (Cap PKR 1,500)",
       "discountPercent": 15,
       "minSpendPkr": 3000,
       "maxCapPkr": 1500,
       "validDays": [
-        "Friday",
-        "Saturday",
-        "Sunday"
+        "Everyday"
       ],
-      "validityDates": "Valid until 31/12/2026",
+      "validityDates": "Valid until 22/12/2026",
       "eligibleCards": [
         "Visa Signature Debit Card"
       ],
       "terms": [
-        "Minimum order value of PKR 3,000/- and Above.",
-        "Only one Transaction per card is allowed every weekend.",
-        "MCB Card Holders must collect MCB 15% discount vouchers from Daraz for redemption prior to checkout and Payment.",
-        "Discount Capping PKR 1,500/-",
-        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
+        "Campaign tenure: 11thDecember (8:00 PM) to 22nd December -2026 - 12 Days",
+        "Discount: 15% capped at PKR 1,500 whichever is the lowest for MCB Visa Signature Debit Card Only",
+        "Min Order Value: (MOV) 3,000/-",
+        "Total 5 transactions during campaign",
+        "Customers must collect respective MCB15% discount vouchers from Daraz prior to checkout and payment",
+        "MCB discount will be on top of other Daraz discounts during the Campaign period.",
         "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
         "Terms & Conditions apply."
       ],
-      "status": "Active on Disco.pk",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-12-30T11:00:52.309Z"
+      "status": "Active",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-17926483",
+      "sourceName": "Disco.pk",
+      "verifiedSources": [
+        "Disco.pk"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
     },
     {
-      "id": "disco-askaribank-10pct-saturday",
+      "id": "kc-mcb-15pct-friday,saturday,sunday-weekly",
+      "category": "Daraz Card Discounts",
+      "title": "15% off on Every Friday, Saturday & Sunday — Visa Signature Debit Card",
+      "bankName": "MCB",
+      "discountDisplay": "15% OFF (Cap PKR 1,500)",
+      "discountPercent": 15,
+      "minSpendPkr": 0,
+      "maxCapPkr": 1500,
+      "validDays": [
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "validityDates": "Updated 08/12/2026",
+      "eligibleCards": [
+        "Visa Signature Debit Card"
+      ],
+      "terms": [
+        "Eligible card types: Debit.",
+        "Maximum discount cap: PKR 1,500.",
+        "Active on: Friday, Saturday, Sunday.",
+        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "sourceName": "KonsaCard",
+      "verifiedSources": [
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "kc-mcbislamic-15pct-everyday-mega",
+      "category": "Daraz Mega Campaigns",
+      "title": "Instant 15% off (Daraz Mega Campaigns) — UnionPay Platinum Debit Card, UnionPay Qadar Classic Debit Card, UnionPay Qadar Gold Debit Card",
+      "bankName": "MCB Islamic",
+      "discountDisplay": "15% OFF (Cap PKR 1,200)",
+      "discountPercent": 15,
+      "minSpendPkr": 0,
+      "maxCapPkr": 1200,
+      "validDays": [
+        "Everyday"
+      ],
+      "validityDates": "Updated 08/12/2026",
+      "eligibleCards": [
+        "UnionPay Platinum Debit Card",
+        "UnionPay Qadar Classic Debit Card",
+        "UnionPay Qadar Gold Debit Card"
+      ],
+      "terms": [
+        "Eligible card types: Debit.",
+        "Maximum discount cap: PKR 1,200.",
+        "Active on: Everyday.",
+        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "sourceName": "KonsaCard",
+      "verifiedSources": [
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "disco-mcb-12pct-everyday-1212",
+      "category": "Daraz Mega Campaigns",
+      "title": "12% off (12.12 Daraz Campaign) — Visa Gold Credit Card, Visa Platinum Credit Card, Visa Platinum Debit Card +4 more",
+      "bankName": "MCB",
+      "discountDisplay": "12% OFF (Cap PKR 1,200)",
+      "discountPercent": 12,
+      "minSpendPkr": 3000,
+      "maxCapPkr": 1200,
+      "validDays": [
+        "Everyday"
+      ],
+      "validityDates": "Valid until 22/12/2026",
+      "eligibleCards": [
+        "Visa Gold Credit Card",
+        "Visa Platinum Credit Card",
+        "Visa Platinum Debit Card",
+        "Nayab Visa Debit Card",
+        "Visa Gold Debit Card",
+        "Visa Classic Credit Card",
+        "Visa Silver Debit Card"
+      ],
+      "terms": [
+        "Campaign tenure: 11thDecember (8:00 PM) to 22nd December -2026 - 12 Days",
+        "Discount: 12% capped at PKR 1,200 whichever is the lowest for MCB Visa Platinum, Gold / Nayab & Silver/Classic Debit & Credit Cards",
+        "Min Order Value: (MOV) 3,000/-",
+        "Total 5 transactions during campaign",
+        "Customers must collect respective MCB12% discount vouchers from Daraz prior to checkout and payment",
+        "MCB discount will be on top of other Daraz discounts during the Campaign period.",
+        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
+        "Terms & Conditions apply."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-17926483",
+      "sourceName": "Disco.pk",
+      "verifiedSources": [
+        "Disco.pk"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "kc-hbl-12pct-monday,sunday,tuesday-weekly",
+      "category": "Daraz Card Discounts",
+      "title": "12% off — HBL UnionPay Classic DebitCard, HBL UnionPay Gold DebitCard, HBL UPI & PayPak Co-Badge DebitCard",
+      "bankName": "HBL",
+      "discountDisplay": "12% OFF (Cap PKR 1,100)",
+      "discountPercent": 12,
+      "minSpendPkr": 0,
+      "maxCapPkr": 1100,
+      "validDays": [
+        "Monday",
+        "Tuesday",
+        "Sunday"
+      ],
+      "validityDates": "Updated 08/12/2026",
+      "eligibleCards": [
+        "HBL UnionPay Classic DebitCard",
+        "HBL UnionPay Gold DebitCard",
+        "HBL UPI & PayPak Co-Badge DebitCard"
+      ],
+      "terms": [
+        "Eligible card types: Debit.",
+        "Maximum discount cap: PKR 1,100.",
+        "Active on: Monday, Tuesday, Sunday.",
+        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "sourceName": "KonsaCard",
+      "verifiedSources": [
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "kc-hblislamic-12pct-monday,sunday,tuesday-weekly",
+      "category": "Daraz Card Discounts",
+      "title": "12% off — HBL Islamic UnionPay Classic DebitCard, HBL Islamic UnionPay Gold DebitCard, HBL Islamic UPI & PayPak Co-Badge DebitCard",
+      "bankName": "HBL Islamic",
+      "discountDisplay": "12% OFF (Cap PKR 1,100)",
+      "discountPercent": 12,
+      "minSpendPkr": 0,
+      "maxCapPkr": 1100,
+      "validDays": [
+        "Monday",
+        "Tuesday",
+        "Sunday"
+      ],
+      "validityDates": "Updated 08/12/2026",
+      "eligibleCards": [
+        "HBL Islamic UnionPay Classic DebitCard",
+        "HBL Islamic UnionPay Gold DebitCard",
+        "HBL Islamic UPI & PayPak Co-Badge DebitCard"
+      ],
+      "terms": [
+        "Eligible card types: Debit.",
+        "Maximum discount cap: PKR 1,100.",
+        "Active on: Monday, Tuesday, Sunday.",
+        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "sourceName": "KonsaCard",
+      "verifiedSources": [
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "kc-mcbislamic-12pct-monday,sunday,tuesday-weekly",
+      "category": "Daraz Card Discounts",
+      "title": "Instant 12% off on Every Sunday, Monday & Tuesday — UnionPay Platinum Debit Card, UnionPay Qadar Classic Debit Card, UnionPay Qadar Gold Debit Card",
+      "bankName": "MCB Islamic",
+      "discountDisplay": "12% OFF (Cap PKR 1,100)",
+      "discountPercent": 12,
+      "minSpendPkr": 0,
+      "maxCapPkr": 1100,
+      "validDays": [
+        "Monday",
+        "Tuesday",
+        "Sunday"
+      ],
+      "validityDates": "Updated 08/12/2026",
+      "eligibleCards": [
+        "UnionPay Platinum Debit Card",
+        "UnionPay Qadar Classic Debit Card",
+        "UnionPay Qadar Gold Debit Card"
+      ],
+      "terms": [
+        "Eligible card types: Debit.",
+        "Maximum discount cap: PKR 1,100.",
+        "Active on: Monday, Tuesday, Sunday.",
+        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "sourceName": "KonsaCard",
+      "verifiedSources": [
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "disco-askaribank-10pct-saturday-weekly",
       "category": "Daraz Card Discounts",
       "title": "Additional 10% off — Askari Classic Credit Card, Askari Gold Credit Card, Askari Platinum Credit Card +5 more",
       "bankName": "Askari Bank",
@@ -116,14 +452,84 @@
         "Askari Credit Card & Askari Debit Card Terms and Conditions apply",
         "Alliance Partner Terms & Conditions Apply."
       ],
-      "status": "Active on Disco.pk",
+      "status": "Active",
       "sourceUrl": "https://www.disco.pk/discount/askari-daraz-13983604",
-      "scrapedAt": "2026-12-30T11:00:52.309Z"
+      "sourceName": "Disco.pk + KonsaCard",
+      "verifiedSources": [
+        "Disco.pk",
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
     },
     {
-      "id": "disco-hbl-10pct-wednesday",
+      "id": "disco-mcb-10pct-friday,saturday,sunday-weekly",
       "category": "Daraz Card Discounts",
-      "title": "10% off every Wednesday with Collectible Vouchers — HBL Platinum CreditCard, HBL World DebitCard, HBL World Elite DebitCard +1 more",
+      "title": "10% off on Every Friday, Saturday & Sunday — Visa Platinum Credit Card, Visa Platinum Debit Card",
+      "bankName": "MCB",
+      "discountDisplay": "10% OFF (Cap PKR 1,000)",
+      "discountPercent": 10,
+      "minSpendPkr": 3000,
+      "maxCapPkr": 1000,
+      "validDays": [
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "validityDates": "Valid until 22/12/2026",
+      "eligibleCards": [
+        "Visa Platinum Credit Card",
+        "Visa Platinum Debit Card"
+      ],
+      "terms": [
+        "Minimum order value of PKR 3,000/- and Above.",
+        "Only one Transaction per card is allowed every weekend.",
+        "MCB Card Holders must collect MCB 10% discount vouchers from Daraz for redemption prior to checkout and Payment.",
+        "Discount Capping PKR 1,000/-",
+        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
+        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
+        "Terms & Conditions apply."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-17926483",
+      "sourceName": "Disco.pk + KonsaCard",
+      "verifiedSources": [
+        "Disco.pk",
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "disco-standardchartered-10pct-sunday-supersunday",
+      "category": "Daraz Super Sunday",
+      "title": "Pakistan - 10% Discount at Daraz Super Sunday — All Card Types",
+      "bankName": "Standard Chartered",
+      "discountDisplay": "10% OFF (Cap PKR 1,000)",
+      "discountPercent": 10,
+      "minSpendPkr": 0,
+      "maxCapPkr": 1000,
+      "validDays": [
+        "Sunday"
+      ],
+      "validityDates": "Valid until 31/12/2026",
+      "eligibleCards": [
+        "All Card Types"
+      ],
+      "terms": [
+        "Enjoy 10% Discount on every Sunday by using Standard Chartered Credit Cards",
+        "Maximum discount available PKR 1,000 per transaction."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://www.disco.pk/discount/scb-daraz-super-sunday-58402",
+      "sourceName": "Disco.pk",
+      "verifiedSources": [
+        "Disco.pk"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
+    },
+    {
+      "id": "disco-hbl-10pct-wednesday-collectible",
+      "category": "Daraz Card Discounts",
+      "title": "10% off every Wednesday with Collectible Vouchers — HBL Platinum CreditCard, HBL World DebitCard, HBL World Elite DebitCard +9 more",
       "bankName": "HBL",
       "discountDisplay": "10% OFF (Cap PKR 500)",
       "discountPercent": 10,
@@ -137,7 +543,15 @@
         "HBL Platinum CreditCard",
         "HBL World DebitCard",
         "HBL World Elite DebitCard",
-        "HBL Gold CreditCard"
+        "HBL Gold CreditCard",
+        "HBL Classic Business DebitCard",
+        "HBL DebitCard",
+        "HBL Gold DebitCard",
+        "HBL Green CreditCard",
+        "HBL Nisa DebitCard",
+        "HBL Titanium DebitCard",
+        "HBL Visa Infinite CreditCard",
+        "HBL World Business DebitCard"
       ],
       "terms": [
         "The customer needs to follow the below mentioned steps to avail this discount:",
@@ -165,68 +579,53 @@
         "HBL reserves the right to terminate or withdraw or change the criteria of any discount offering without providing prior notice or reason.",
         "HBL is not liable for the accuracy of the brand offers mentioned under alliances. For updated brand offers, please refer to the relevant alliance partner’s website or physical outlet."
       ],
-      "status": "Active on Disco.pk",
+      "status": "Active",
       "sourceUrl": "https://www.disco.pk/discount/hbl-daraz-6711732",
-      "scrapedAt": "2026-12-30T11:00:52.309Z"
+      "sourceName": "Disco.pk + KonsaCard",
+      "verifiedSources": [
+        "Disco.pk",
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
     },
     {
-      "id": "disco-mcb-10pct-friday,saturday,sunday",
+      "id": "kc-hblislamic-10pct-wednesday-collectible",
       "category": "Daraz Card Discounts",
-      "title": "10% off on Every Friday, Saturday & Sunday — Visa Platinum Credit Card, Visa Platinum Debit Card",
-      "bankName": "MCB",
-      "discountDisplay": "10% OFF (Cap PKR 1,000)",
-      "discountPercent": 10,
-      "minSpendPkr": 3000,
-      "maxCapPkr": 1000,
-      "validDays": [
-        "Friday",
-        "Saturday",
-        "Sunday"
-      ],
-      "validityDates": "Valid until 31/12/2026",
-      "eligibleCards": [
-        "Visa Platinum Credit Card",
-        "Visa Platinum Debit Card"
-      ],
-      "terms": [
-        "Minimum order value of PKR 3,000/- and Above.",
-        "Only one Transaction per card is allowed every weekend.",
-        "MCB Card Holders must collect MCB 10% discount vouchers from Daraz for redemption prior to checkout and Payment.",
-        "Discount Capping PKR 1,000/-",
-        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
-        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
-        "Terms & Conditions apply."
-      ],
-      "status": "Active on Disco.pk",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-12-30T11:00:52.309Z"
-    },
-    {
-      "id": "disco-standardchartered-10pct-sunday",
-      "category": "Daraz Super Sunday",
-      "title": "Pakistan - 10% Discount at Daraz Super Sunday — All Card Types",
-      "bankName": "Standard Chartered",
-      "discountDisplay": "10% OFF (Cap PKR 1,000)",
+      "title": "10% off every Wednesday with Collectible Vouchers — HBL Islamic Classic Business DebitCard, HBL Islamic Classic DebitCard, HBL Islamic Gold DebitCard +4 more",
+      "bankName": "HBL Islamic",
+      "discountDisplay": "10% OFF (Cap PKR 500)",
       "discountPercent": 10,
       "minSpendPkr": 0,
-      "maxCapPkr": 1000,
+      "maxCapPkr": 500,
       "validDays": [
-        "Sunday"
+        "Wednesday"
       ],
-      "validityDates": "Valid until 31/12/2026",
+      "validityDates": "Updated 08/12/2026",
       "eligibleCards": [
-        "All Card Types"
+        "HBL Islamic Classic Business DebitCard",
+        "HBL Islamic Classic DebitCard",
+        "HBL Islamic Gold DebitCard",
+        "HBL Islamic Titanium DebitCard",
+        "HBL Islamic World Business DebitCard",
+        "HBL Islamic World DebitCard",
+        "HBL Islamic World Elite DebitCard"
       ],
       "terms": [
-        "Enjoy 10% Discount on every Sunday by using Standard Chartered Credit Cards",
-        "Maximum discount available PKR 1,000 per transaction."
+        "Eligible card types: Debit.",
+        "Maximum discount cap: PKR 500.",
+        "Active on: Wednesday.",
+        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
       ],
-      "status": "Active on Disco.pk",
-      "sourceUrl": "https://www.disco.pk/discount/scb-daraz-super-sunday-58402",
-      "scrapedAt": "2026-12-30T11:00:52.309Z"
+      "status": "Active",
+      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
+      "sourceName": "KonsaCard",
+      "verifiedSources": [
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
     },
     {
-      "id": "disco-mcb-8pct-friday,saturday,sunday",
+      "id": "disco-mcb-8pct-friday,saturday,sunday-weekly",
       "category": "Daraz Card Discounts",
       "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, Visa Gold Debit Card, Visa Classic Credit Card +2 more",
       "bankName": "MCB",
@@ -239,7 +638,7 @@
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Valid until 31/12/2026",
+      "validityDates": "Valid until 22/12/2026",
       "eligibleCards": [
         "Nayab Visa Debit Card",
         "Visa Gold Debit Card",
@@ -256,10 +655,15 @@
         "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
         "Terms & Conditions apply."
       ],
-      "status": "Active on Disco.pk",
-      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
-      "scrapedAt": "2026-12-30T11:00:52.309Z"
+      "status": "Active",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-17926483",
+      "sourceName": "Disco.pk + KonsaCard",
+      "verifiedSources": [
+        "Disco.pk",
+        "KonsaCard"
+      ],
+      "scrapedAt": "2026-12-20T15:44:33.092Z"
     }
   ],
-  "scrapedAt": "2026-12-30T11:00:52.309Z"
+  "scrapedAt": "2026-12-20T15:44:33.092Z"
 }
