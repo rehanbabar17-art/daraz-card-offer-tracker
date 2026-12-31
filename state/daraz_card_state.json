@@ -1,5 +1,5 @@
 {
-  "last_checked_pkt": "2026-12-31T05:25:18.033419+05:00",
+  "last_checked_pkt": "2026-12-31T15:33:00.493336+05:00",
   "last_notified_pkt_date": "2026-12-31",
   "source": "https://www.disco.pk/search?q=daraz",
   "live_offers_count": 7,
@@ -80,7 +80,7 @@
         "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
         "Terms & Conditions apply."
       ],
-      "validityWindow": "Valid until 31/12/2026",
+      "validityWindow": "Valid until 31/03/2027",
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937"
     },
@@ -204,7 +204,7 @@
         "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
         "Terms & Conditions apply."
       ],
-      "validityWindow": "Valid until 31/12/2026",
+      "validityWindow": "Valid until 31/03/2027",
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937"
     },
@@ -263,7 +263,7 @@
         "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
         "Terms & Conditions apply."
       ],
-      "validityWindow": "Valid until 31/12/2026",
+      "validityWindow": "Valid until 31/03/2027",
       "status": "Active on Disco.pk",
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937"
     }
