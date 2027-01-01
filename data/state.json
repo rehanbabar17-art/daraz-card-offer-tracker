@@ -14,8 +14,8 @@
       "url": "https://www.disco.pk/merchant/daraz",
       "status": "ok",
       "via": "relay",
-      "offersFound": 4,
-      "note": "2/2 pages scanned"
+      "offersFound": 5,
+      "note": "3/3 pages scanned"
     },
     {
       "name": "KonsaCard",
@@ -74,7 +74,7 @@
       "verifiedSources": [
         "Disco.pk"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "kc-hbl-20pct-everyday-weekly",
@@ -106,7 +106,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "kc-hblislamic-20pct-everyday-weekly",
@@ -138,7 +138,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "kc-mcbislamic-20pct-everyday-newuser",
@@ -170,7 +170,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "disco-mcb-15pct-friday,saturday,sunday-weekly",
@@ -206,7 +206,7 @@
         "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "kc-mcbislamic-15pct-everyday-mega",
@@ -238,7 +238,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "kc-hbl-12pct-monday,sunday,tuesday-weekly",
@@ -272,7 +272,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "kc-hblislamic-12pct-monday,sunday,tuesday-weekly",
@@ -306,7 +306,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "kc-mcbislamic-12pct-monday,sunday,tuesday-weekly",
@@ -340,7 +340,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "disco-mcb-10pct-friday,saturday,sunday-weekly",
@@ -377,12 +377,12 @@
         "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
-      "id": "kc-hbl-10pct-wednesday-collectible",
+      "id": "disco-hbl-10pct-wednesday-collectible",
       "category": "Daraz Card Discounts",
-      "title": "10% off every Wednesday with Collectible Vouchers — HBL Classic Business DebitCard, HBL DebitCard, HBL Gold CreditCard +9 more",
+      "title": "10% off every Wednesday with Collectible Vouchers — HBL Platinum CreditCard, HBL World DebitCard, HBL World Elite DebitCard +9 more",
       "bankName": "HBL",
       "discountDisplay": "10% OFF (Cap PKR 500)",
       "discountPercent": 10,
@@ -391,34 +391,55 @@
       "validDays": [
         "Wednesday"
       ],
-      "validityDates": "Updated 08/12/2026",
+      "validityDates": "Valid until 31/12/2027",
       "eligibleCards": [
+        "HBL Platinum CreditCard",
+        "HBL World DebitCard",
+        "HBL World Elite DebitCard",
+        "HBL Gold CreditCard",
         "HBL Classic Business DebitCard",
         "HBL DebitCard",
-        "HBL Gold CreditCard",
         "HBL Gold DebitCard",
         "HBL Green CreditCard",
         "HBL Nisa DebitCard",
-        "HBL Platinum CreditCard",
         "HBL Titanium DebitCard",
         "HBL Visa Infinite CreditCard",
-        "HBL World Business DebitCard",
-        "HBL World DebitCard",
-        "HBL World Elite DebitCard"
+        "HBL World Business DebitCard"
       ],
       "terms": [
-        "Eligible card types: Debit & Credit.",
-        "Maximum discount cap: PKR 500.",
-        "Active on: Wednesday.",
-        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+        "The customer needs to follow the below mentioned steps to avail this discount:",
+        "Go to Daraz app or website",
+        "Click on ‘Collect’ button on HBL Wednesday voucher",
+        "Select the product of your choice",
+        "Proceed to pay",
+        "Enter your card number and the discount will be applied",
+        "Maximum discount capping of PKR 500 is applicable on every Wednesday",
+        "The discount is not applicable on utility bill payments made via dBill",
+        "The discount is only applicable on cards backed by Visa, Mastercard and UnionPay",
+        "The customer can avail this discount on a maximum of 2 transactions using collectible vouchers",
+        "The discount cannot be availed using the cash on delivery method of payment",
+        "The discount will only be applicable using the website/application of the partner",
+        "The partners will be responsible to communicate the estimated delivery timeline for the product/service at the time of order confirmation.",
+        "This promotion is subject to all applicable terms and conditions of the partners",
+        "The partners reserve the right to refuse or cancel any order for any reason at any given time.",
+        "This discount is only applicable on Wednesday",
+        "HBL shall not be responsible to any customer or third party for unsatisfactory or delayed performance of the partners, losses, damages, delays or cancellation by the partners",
+        "HBL will not be held responsible for any complaints or liabilities whatsoever that arise with respect to products and services availed from the partners using this offer",
+        "The discounts are not valid in conjunction with other special promotions, discount programmes or vouchers defined by HBL or alliance partners",
+        "The discounts cannot be combined with group discounts, parties, special events or any other offers",
+        "HBL Cardmembers are entitled to discounts in respect to payments made at the alliance partners through their HBL Cards. This is not applicable in respect to cash transactions.",
+        "HBL will not be responsible for any complaint or liability whatsoever that arises with respect to items and services availed on the mentioned partners.",
+        "HBL reserves the right to terminate or withdraw or change the criteria of any discount offering without providing prior notice or reason.",
+        "HBL is not liable for the accuracy of the brand offers mentioned under alliances. For updated brand offers, please refer to the relevant alliance partner’s website or physical outlet."
       ],
       "status": "Active",
-      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "sourceName": "KonsaCard",
+      "sourceUrl": "https://www.disco.pk/discount/hbl-daraz-6711732",
+      "sourceName": "Disco.pk + KonsaCard",
       "verifiedSources": [
+        "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "kc-hblislamic-10pct-wednesday-collectible",
@@ -454,7 +475,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "kc-askaribank-10pct-saturday-weekly",
@@ -490,12 +511,12 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     },
     {
       "id": "disco-mcb-8pct-friday,saturday,sunday-weekly",
       "category": "Daraz Card Discounts",
-      "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, Visa Gold Debit Card, Visa Classic Credit Card +2 more",
+      "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, Visa Gold Credit Card, Visa Gold Debit Card +3 more",
       "bankName": "MCB",
       "discountDisplay": "8% OFF (Cap PKR 800)",
       "discountPercent": 8,
@@ -509,6 +530,7 @@
       "validityDates": "Valid until 31/03/2027",
       "eligibleCards": [
         "Nayab Visa Debit Card",
+        "Visa Gold Credit Card",
         "Visa Gold Debit Card",
         "Visa Classic Credit Card",
         "Visa Silver Debit Card",
@@ -530,8 +552,8 @@
         "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T03:00:50.657Z"
+      "scrapedAt": "2027-01-01T05:00:44.696Z"
     }
   ],
-  "scrapedAt": "2027-01-01T03:00:50.657Z"
+  "scrapedAt": "2027-01-01T05:00:44.696Z"
 }
