@@ -12,10 +12,10 @@
     {
       "name": "Disco.pk",
       "url": "https://www.disco.pk/merchant/daraz",
-      "status": "failed",
+      "status": "ok",
       "via": "relay",
-      "offersFound": 0,
-      "note": "0/3 pages scanned"
+      "offersFound": 5,
+      "note": "3/3 pages scanned"
     },
     {
       "name": "KonsaCard",
@@ -32,6 +32,50 @@
     "Daraz Mega Campaigns"
   ],
   "offers": [
+    {
+      "id": "disco-alliedbank-30pct-friday,thursday-weekly",
+      "category": "Daraz Card Discounts",
+      "title": "30% off on Every Thursday & Friday (Weekly Campaign) — Visa Infinite Debit Card, Visa Premium Debit Card",
+      "bankName": "Allied Bank",
+      "discountDisplay": "30% OFF (Cap PKR 3,000)",
+      "discountPercent": 30,
+      "minSpendPkr": 1000,
+      "maxCapPkr": 3000,
+      "validDays": [
+        "Thursday",
+        "Friday"
+      ],
+      "validityDates": "Valid until 28/02/2027",
+      "eligibleCards": [
+        "Visa Infinite Debit Card",
+        "Visa Premium Debit Card"
+      ],
+      "terms": [
+        "The discount offers are for ABL cardholders for the promotion of ABL respective Cards.",
+        "30% Discount is capped to PKR 3,000 per transaction.",
+        "Minimum order value PKR 1,000.",
+        "A maximum of 4 transaction will be allowed on a Monthly basis.",
+        "Campaign starts from Dec till 28th Feb-27.",
+        "The product exchange policy will be applicable as per Daraz standard procedures.",
+        "Introduction of Fair Usage Terms & Conditions (T&C) for Premium & Infinite Debit Card Discounts;",
+        "a. To ensure fair and equitable utilization of discount offers, Allied Bank has introduced Fair Usage Terms & Conditions for Premium and Infinite Debit Card discounts. These terms and conditions have been duly aligned to promote responsible and transparent usage of discount privileges.",
+        "b. To prevent misuse of card/discounts and its commercial use by the cardholder, the Bank reserves the right to monitor card transactions for excessive or disproportionate usage of discount or promotional offers and can impose any threshold per month consequent to this monitoring. The Bank may, at its sole discretion and without prior notice, restrict, suspend, or cancel the Card and/or withdraw the applicable benefits/discounts. The Bank’s determination of excessive/commercial usage or misuse shall be final and binding, and the Cardholder shall have no right to claim or any recourse in this regard.",
+        "c. To ensure fair usage of the discount, only one transaction per card per day is allowed at a single alliance partner. Additionally, a maximum of 3 transactions per card per alliances partner are eligible for the discount in a month. If more than 3 transactions are made, the bank reserves the right to charge or recover the full amount of discount from the card holder for any additional transactions.",
+        "Allied Bank Cardholders may be entitled to the discount offers in respect of payments made at the selected Merchants and Alliance Partners through their Allied (Visa, UPI-PayPak) Cards including Credit & Debit cards. The discount offers are not applicable in respect of cash transactions.",
+        "Allied Bank is entitled at any time without any liability to the cardholder in any manner whatsoever to terminate or withdraw or change the criteria and conditions for any or all the discounts and/or promotional offers.",
+        "The discounts are not valid in conjunction with other special promotions and/or discount programs defined by Allied Bank, Merchants and Alliance Partners.",
+        "Allied Bank specific card discounts and/or promotional offers are discretionary and the cardholders are not entitled to claim the same as a matter of their right.",
+        "The Merchants / Alliance Partners reserve the right to refuse or cancel discount for any unforeseen reason or circumstances including but not limited to misuse of discount / multiple transaction on a single card at any given time.",
+        "For any further information, please call Helpline at: 042-111-225-225."
+      ],
+      "status": "Active",
+      "sourceUrl": "https://www.disco.pk/discount/allied-daraz-17916172",
+      "sourceName": "Disco.pk",
+      "verifiedSources": [
+        "Disco.pk"
+      ],
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
+    },
     {
       "id": "kc-hbl-20pct-everyday-weekly",
       "category": "Daraz Card Discounts",
@@ -62,7 +106,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
       "id": "kc-hblislamic-20pct-everyday-weekly",
@@ -94,7 +138,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
       "id": "kc-mcbislamic-20pct-everyday-newuser",
@@ -126,39 +170,43 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
-      "id": "kc-mcb-15pct-friday,saturday,sunday-weekly",
+      "id": "disco-mcb-15pct-friday,saturday,sunday-weekly",
       "category": "Daraz Card Discounts",
       "title": "15% off on Every Friday, Saturday & Sunday — Visa Signature Debit Card",
       "bankName": "MCB",
       "discountDisplay": "15% OFF (Cap PKR 1,500)",
       "discountPercent": 15,
-      "minSpendPkr": 0,
+      "minSpendPkr": 3000,
       "maxCapPkr": 1500,
       "validDays": [
         "Friday",
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Updated 08/12/2026",
+      "validityDates": "Valid until 31/03/2027",
       "eligibleCards": [
         "Visa Signature Debit Card"
       ],
       "terms": [
-        "Eligible card types: Debit.",
-        "Maximum discount cap: PKR 1,500.",
-        "Active on: Friday, Saturday, Sunday.",
-        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+        "Minimum order value of PKR 3,000/- and Above.",
+        "Only one Transaction per card is allowed every weekend.",
+        "MCB Card Holders must collect MCB 15% discount vouchers from Daraz for redemption prior to checkout and Payment.",
+        "Discount Capping PKR 1,500/-",
+        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
+        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
+        "Terms & Conditions apply."
       ],
       "status": "Active",
-      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "sourceName": "KonsaCard",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
+      "sourceName": "Disco.pk + KonsaCard",
       "verifiedSources": [
+        "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
       "id": "kc-mcbislamic-15pct-everyday-mega",
@@ -190,7 +238,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
       "id": "kc-hbl-12pct-monday,sunday,tuesday-weekly",
@@ -224,7 +272,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
       "id": "kc-hblislamic-12pct-monday,sunday,tuesday-weekly",
@@ -258,7 +306,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
       "id": "kc-mcbislamic-12pct-monday,sunday,tuesday-weekly",
@@ -292,45 +340,49 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
-      "id": "kc-mcb-10pct-friday,saturday,sunday-weekly",
+      "id": "disco-mcb-10pct-friday,saturday,sunday-weekly",
       "category": "Daraz Card Discounts",
       "title": "10% off on Every Friday, Saturday & Sunday — Visa Platinum Credit Card, Visa Platinum Debit Card",
       "bankName": "MCB",
       "discountDisplay": "10% OFF (Cap PKR 1,000)",
       "discountPercent": 10,
-      "minSpendPkr": 0,
+      "minSpendPkr": 3000,
       "maxCapPkr": 1000,
       "validDays": [
         "Friday",
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Updated 08/12/2026",
+      "validityDates": "Valid until 31/03/2027",
       "eligibleCards": [
         "Visa Platinum Credit Card",
         "Visa Platinum Debit Card"
       ],
       "terms": [
-        "Eligible card types: Credit & Debit.",
-        "Maximum discount cap: PKR 1,000.",
-        "Active on: Friday, Saturday, Sunday.",
-        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+        "Minimum order value of PKR 3,000/- and Above.",
+        "Only one Transaction per card is allowed every weekend.",
+        "MCB Card Holders must collect MCB 10% discount vouchers from Daraz for redemption prior to checkout and Payment.",
+        "Discount Capping PKR 1,000/-",
+        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
+        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
+        "Terms & Conditions apply."
       ],
       "status": "Active",
-      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "sourceName": "KonsaCard",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
+      "sourceName": "Disco.pk + KonsaCard",
       "verifiedSources": [
+        "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
-      "id": "kc-hbl-10pct-wednesday-collectible",
+      "id": "disco-hbl-10pct-wednesday-collectible",
       "category": "Daraz Card Discounts",
-      "title": "10% off every Wednesday with Collectible Vouchers — HBL Classic Business DebitCard, HBL DebitCard, HBL Gold CreditCard +9 more",
+      "title": "10% off every Wednesday with Collectible Vouchers — HBL Platinum CreditCard, HBL World DebitCard, HBL World Elite DebitCard +9 more",
       "bankName": "HBL",
       "discountDisplay": "10% OFF (Cap PKR 500)",
       "discountPercent": 10,
@@ -339,34 +391,55 @@
       "validDays": [
         "Wednesday"
       ],
-      "validityDates": "Updated 08/12/2026",
+      "validityDates": "Valid until 31/12/2027",
       "eligibleCards": [
+        "HBL Platinum CreditCard",
+        "HBL World DebitCard",
+        "HBL World Elite DebitCard",
+        "HBL Gold CreditCard",
         "HBL Classic Business DebitCard",
         "HBL DebitCard",
-        "HBL Gold CreditCard",
         "HBL Gold DebitCard",
         "HBL Green CreditCard",
         "HBL Nisa DebitCard",
-        "HBL Platinum CreditCard",
         "HBL Titanium DebitCard",
         "HBL Visa Infinite CreditCard",
-        "HBL World Business DebitCard",
-        "HBL World DebitCard",
-        "HBL World Elite DebitCard"
+        "HBL World Business DebitCard"
       ],
       "terms": [
-        "Eligible card types: Debit & Credit.",
-        "Maximum discount cap: PKR 500.",
-        "Active on: Wednesday.",
-        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+        "The customer needs to follow the below mentioned steps to avail this discount:",
+        "Go to Daraz app or website",
+        "Click on ‘Collect’ button on HBL Wednesday voucher",
+        "Select the product of your choice",
+        "Proceed to pay",
+        "Enter your card number and the discount will be applied",
+        "Maximum discount capping of PKR 500 is applicable on every Wednesday",
+        "The discount is not applicable on utility bill payments made via dBill",
+        "The discount is only applicable on cards backed by Visa, Mastercard and UnionPay",
+        "The customer can avail this discount on a maximum of 2 transactions using collectible vouchers",
+        "The discount cannot be availed using the cash on delivery method of payment",
+        "The discount will only be applicable using the website/application of the partner",
+        "The partners will be responsible to communicate the estimated delivery timeline for the product/service at the time of order confirmation.",
+        "This promotion is subject to all applicable terms and conditions of the partners",
+        "The partners reserve the right to refuse or cancel any order for any reason at any given time.",
+        "This discount is only applicable on Wednesday",
+        "HBL shall not be responsible to any customer or third party for unsatisfactory or delayed performance of the partners, losses, damages, delays or cancellation by the partners",
+        "HBL will not be held responsible for any complaints or liabilities whatsoever that arise with respect to products and services availed from the partners using this offer",
+        "The discounts are not valid in conjunction with other special promotions, discount programmes or vouchers defined by HBL or alliance partners",
+        "The discounts cannot be combined with group discounts, parties, special events or any other offers",
+        "HBL Cardmembers are entitled to discounts in respect to payments made at the alliance partners through their HBL Cards. This is not applicable in respect to cash transactions.",
+        "HBL will not be responsible for any complaint or liability whatsoever that arises with respect to items and services availed on the mentioned partners.",
+        "HBL reserves the right to terminate or withdraw or change the criteria of any discount offering without providing prior notice or reason.",
+        "HBL is not liable for the accuracy of the brand offers mentioned under alliances. For updated brand offers, please refer to the relevant alliance partner’s website or physical outlet."
       ],
       "status": "Active",
-      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "sourceName": "KonsaCard",
+      "sourceUrl": "https://www.disco.pk/discount/hbl-daraz-6711732",
+      "sourceName": "Disco.pk + KonsaCard",
       "verifiedSources": [
+        "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
       "id": "kc-hblislamic-10pct-wednesday-collectible",
@@ -402,7 +475,7 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
       "id": "kc-askaribank-10pct-saturday-weekly",
@@ -438,44 +511,49 @@
       "verifiedSources": [
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     },
     {
-      "id": "kc-mcb-8pct-friday,saturday,sunday-weekly",
+      "id": "disco-mcb-8pct-friday,saturday,sunday-weekly",
       "category": "Daraz Card Discounts",
-      "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, PayPak Gold Debit Card, Visa Classic Credit Card +2 more",
+      "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, Visa Gold Credit Card, Visa Gold Debit Card +3 more",
       "bankName": "MCB",
       "discountDisplay": "8% OFF (Cap PKR 800)",
       "discountPercent": 8,
-      "minSpendPkr": 0,
+      "minSpendPkr": 3000,
       "maxCapPkr": 800,
       "validDays": [
         "Friday",
         "Saturday",
         "Sunday"
       ],
-      "validityDates": "Updated 08/12/2026",
+      "validityDates": "Valid until 31/03/2027",
       "eligibleCards": [
         "Nayab Visa Debit Card",
-        "PayPak Gold Debit Card",
-        "Visa Classic Credit Card",
+        "Visa Gold Credit Card",
         "Visa Gold Debit Card",
-        "Visa Silver Debit Card"
+        "Visa Classic Credit Card",
+        "Visa Silver Debit Card",
+        "PayPak Gold Debit Card"
       ],
       "terms": [
-        "Eligible card types: Debit & Credit.",
-        "Maximum discount cap: PKR 800.",
-        "Active on: Friday, Saturday, Sunday.",
-        "Collect the eligible bank voucher inside the Daraz app Voucher Center before checkout."
+        "Minimum order value of PKR 3,000/- and Above.",
+        "Only one Transaction per card is allowed every weekend.",
+        "MCB Card Holders must collect MCB 8% discount vouchers from Daraz for redemption prior to checkout and Payment.",
+        "Discount Capping PKR 800/-",
+        "A maximum of five (5) discounted transactions per month are permissible per cardholder.",
+        "MCB Bank reserves the right to terminate, withdraw and change the criteria/conditions for any discount offering at any time.",
+        "Terms & Conditions apply."
       ],
       "status": "Active",
-      "sourceUrl": "https://konsacard.pk/deals/e-stores/daraz/",
-      "sourceName": "KonsaCard",
+      "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937",
+      "sourceName": "Disco.pk + KonsaCard",
       "verifiedSources": [
+        "Disco.pk",
         "KonsaCard"
       ],
-      "scrapedAt": "2027-01-01T09:01:04.694Z"
+      "scrapedAt": "2027-01-01T11:00:48.311Z"
     }
   ],
-  "scrapedAt": "2027-01-01T09:01:04.694Z"
+  "scrapedAt": "2027-01-01T11:00:48.311Z"
 }
