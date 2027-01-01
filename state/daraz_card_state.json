@@ -1,10 +1,11 @@
 {
-  "last_checked_pkt": "2027-01-01T05:15:43.611403+05:00",
+  "last_checked_pkt": "2027-01-01T15:54:02.070578+05:00",
   "last_notified_pkt_date": "2027-01-01",
   "source": "https://www.disco.pk/search?q=daraz",
-  "live_offers_count": 4,
+  "live_offers_count": 5,
   "notified_fingerprints": [
     "disco-alliedbank-30pct-friday,thursday_1000_0",
+    "disco-hbl-10pct-wednesday_0_500",
     "disco-mcb-10pct-friday,saturday,sunday_3000_1000",
     "disco-mcb-15pct-friday,saturday,sunday_3000_1500",
     "disco-mcb-8pct-friday,saturday,sunday_3000_800"
@@ -82,6 +83,55 @@
       "sourceUrl": "https://www.disco.pk/discount/mcb-daraz-13054937"
     },
     {
+      "id": "disco-hbl-10pct-wednesday",
+      "section": "Daraz Card Discounts",
+      "issuer": "HBL",
+      "title": "10% off every Wednesday with Collectible Vouchers — HBL Platinum CreditCard, HBL World DebitCard, HBL World Elite DebitCard +1 more",
+      "discountPercent": 10,
+      "discountDisplay": "10% OFF (Cap PKR 500)",
+      "minSpendPkr": 0,
+      "maxCapPkr": 500,
+      "maxCapText": "Cap PKR 500 · Wednesday (HBL Platinum CreditCard, HBL World DebitCard, HBL World Elite DebitCard +1 more)",
+      "validDays": [
+        "Wednesday"
+      ],
+      "eligibleCards": [
+        "HBL Platinum CreditCard",
+        "HBL World DebitCard",
+        "HBL World Elite DebitCard",
+        "HBL Gold CreditCard"
+      ],
+      "terms": [
+        "The customer needs to follow the below mentioned steps to avail this discount:",
+        "Go to Daraz app or website",
+        "Click on ‘Collect’ button on HBL Wednesday voucher",
+        "Select the product of your choice",
+        "Proceed to pay",
+        "Enter your card number and the discount will be applied",
+        "Maximum discount capping of PKR 500 is applicable on every Wednesday",
+        "The discount is not applicable on utility bill payments made via dBill",
+        "The discount is only applicable on cards backed by Visa, Mastercard and UnionPay",
+        "The customer can avail this discount on a maximum of 2 transactions using collectible vouchers",
+        "The discount cannot be availed using the cash on delivery method of payment",
+        "The discount will only be applicable using the website/application of the partner",
+        "The partners will be responsible to communicate the estimated delivery timeline for the product/service at the time of order confirmation.",
+        "This promotion is subject to all applicable terms and conditions of the partners",
+        "The partners reserve the right to refuse or cancel any order for any reason at any given time.",
+        "This discount is only applicable on Wednesday",
+        "HBL shall not be responsible to any customer or third party for unsatisfactory or delayed performance of the partners, losses, damages, delays or cancellation by the partners",
+        "HBL will not be held responsible for any complaints or liabilities whatsoever that arise with respect to products and services availed from the partners using this offer",
+        "The discounts are not valid in conjunction with other special promotions, discount programmes or vouchers defined by HBL or alliance partners",
+        "The discounts cannot be combined with group discounts, parties, special events or any other offers",
+        "HBL Cardmembers are entitled to discounts in respect to payments made at the alliance partners through their HBL Cards. This is not applicable in respect to cash transactions.",
+        "HBL will not be responsible for any complaint or liability whatsoever that arises with respect to items and services availed on the mentioned partners.",
+        "HBL reserves the right to terminate or withdraw or change the criteria of any discount offering without providing prior notice or reason.",
+        "HBL is not liable for the accuracy of the brand offers mentioned under alliances. For updated brand offers, please refer to the relevant alliance partner’s website or physical outlet."
+      ],
+      "validityWindow": "Valid until 31/12/2027",
+      "status": "Active on Disco.pk",
+      "sourceUrl": "https://www.disco.pk/discount/hbl-daraz-6711732"
+    },
+    {
       "id": "disco-mcb-10pct-friday,saturday,sunday",
       "section": "Daraz Card Discounts",
       "issuer": "MCB",
@@ -117,12 +167,12 @@
       "id": "disco-mcb-8pct-friday,saturday,sunday",
       "section": "Daraz Card Discounts",
       "issuer": "MCB",
-      "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, Visa Gold Debit Card, Visa Classic Credit Card +2 more",
+      "title": "8% off on Every Friday, Saturday & Sunday — Nayab Visa Debit Card, Visa Gold Credit Card, Visa Gold Debit Card +2 more",
       "discountPercent": 8,
       "discountDisplay": "8% OFF (Cap PKR 800)",
       "minSpendPkr": 3000,
       "maxCapPkr": 800,
-      "maxCapText": "Cap PKR 800 · Friday, Saturday, Sunday (Nayab Visa Debit Card, Visa Gold Debit Card, Visa Classic Credit Card +2 more)",
+      "maxCapText": "Cap PKR 800 · Friday, Saturday, Sunday (Nayab Visa Debit Card, Visa Gold Credit Card, Visa Gold Debit Card +2 more)",
       "validDays": [
         "Friday",
         "Saturday",
@@ -130,10 +180,10 @@
       ],
       "eligibleCards": [
         "Nayab Visa Debit Card",
+        "Visa Gold Credit Card",
         "Visa Gold Debit Card",
         "Visa Classic Credit Card",
-        "Visa Silver Debit Card",
-        "PayPak Gold Debit Card"
+        "Visa Silver Debit Card"
       ],
       "terms": [
         "Minimum order value of PKR 3,000/- and Above.",
